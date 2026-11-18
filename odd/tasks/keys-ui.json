@@ -261,7 +261,7 @@
     "travel.clock": "Day {day} · {time}",
     "travel.comms_capacity": "This window can send {amount}",
     "travel.comms_closed": "Link closed",
-    "travel.comms_next": "Next window in {minutes} min",
+    "travel.comms_next": "Next window in {hours} h",
     "travel.comms_open": "Link open",
     "travel.confirm_exit": "Leave the mission and go back to the title? You can save it first.",
     "travel.controls": "Mission",
@@ -311,7 +311,8 @@
     "tutorial.step_of": "Step {current} of {total}",
     "tutorial.title": "Tutorial",
     "tutorial.tradeoffs.body": "Switch a group to its advanced version. It usually gains performance, but mass, power, data or cost go up: look at what moves in the resource panel on the right.",
-    "tutorial.tradeoffs.title": "Every piece trades something"
+    "tutorial.tradeoffs.title": "Every piece trades something",
+    "action.duration": "{hours} h"
   },
   "es": {
     "a11y.shapes_hint": "Cada indicador conserva su icono y su forma, no solo su color.",
@@ -575,7 +576,7 @@
     "travel.clock": "Día {day} · {time}",
     "travel.comms_capacity": "Esta ventana puede enviar {amount}",
     "travel.comms_closed": "Enlace cerrado",
-    "travel.comms_next": "Próxima ventana en {minutes} min",
+    "travel.comms_next": "Próxima ventana en {hours} h",
     "travel.comms_open": "Enlace abierto",
     "travel.confirm_exit": "¿Salir de la misión y volver al título? Puedes guardarla antes.",
     "travel.controls": "Misión",
@@ -625,6 +626,7 @@
     "tutorial.step_of": "Paso {current} de {total}",
     "tutorial.title": "Tutorial",
     "tutorial.tradeoffs.body": "Cambia un grupo a su versión avanzada. Suele ganar rendimiento, pero suben la masa, la potencia, los datos o el coste: mira qué se mueve en el panel de recursos de la derecha.",
-    "tutorial.tradeoffs.title": "Cada pieza cambia algo"
+    "tutorial.tradeoffs.title": "Cada pieza cambia algo",
+    "action.duration": "{hours} h"
   }
 }

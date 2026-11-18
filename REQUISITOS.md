@@ -164,7 +164,7 @@ headless · **M** = medición o inspección manual registrada en `odd/tasks/the-
 
 | Requisito | Qué pide | Dónde | Evidencia |
 | --- | --- | --- | --- |
-| I-1 | `en` y `es` con paridad completa | `data/locales/{en,es}.json` (1168 claves) | T (paridad y formas) |
+| I-1 | `en` y `es` con paridad completa | `data/locales/{en,es}.json` | T (paridad y formas) |
 | I-2 | Cambio de idioma en vivo | `js/i18n` (`onChange`), `shell` (`rerender`) | T · H (botón de idioma verificado por estado) |
 | I-3, I-11 | Claves únicas; contenido referenciado por clave | `data/**` | T cobertura |
 | I-4 | Falla si falta una clave | `tests/i18n.test.js`, `tests/i18n-coverage.test.js` | **T** |

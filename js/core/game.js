@@ -738,12 +738,23 @@
    * crew acts. A failed attempt still pays, so trying has a price.
    */
   function chargeActionTime(game, type) {
-    var hours = Number(ACTION_HOURS[type]);
-    if (!isFinite(hours) || hours <= 0) return 0;
+    return chargeMissionHours(game, ACTION_HOURS[type]);
+  }
+
+  /**
+   * Charges an arbitrary amount of mission time by the same path an action uses
+   * (S88, S90, C-11). `world/objects` calls this so an object action and a dock action
+   * cannot disagree about what an hour of mission costs: the clock runs, the world
+   * evolves and only then does state settle. A missing or non-positive amount is free.
+   * @returns {number} hours actually charged
+   */
+  function chargeMissionHours(game, hours) {
+    var amount = Number(hours);
+    if (!isFinite(amount) || amount <= 0) return 0;
     if (game.status !== 'travel') return 0;
-    runSimulation(game, hours / time.HOURS_PER_DAY);
+    runSimulation(game, amount / time.HOURS_PER_DAY);
     settle(game);
-    return hours;
+    return amount;
   }
 
   function dispatchAction(game, input) {
@@ -1225,6 +1236,7 @@
     tick: tick,
     getActions: getActions,
     applyAction: applyAction,
+    chargeMissionHours: chargeMissionHours,
     getState: getState,
     finish: finish,
     resourcePanel: resourcePanel,

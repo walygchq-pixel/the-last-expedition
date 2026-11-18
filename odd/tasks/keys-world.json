@@ -277,7 +277,8 @@
     "room.galley.name": "Galley",
     "room.medbay.name": "Medbay",
     "room.ship.name": "The Last Expedition",
-    "err.world_object_carried": "A crew member is carrying that object: put it down on the ship first."
+    "err.world_object_carried": "A crew member is carrying that object: put it down on the ship first.",
+    "msg.world_mission_over": "The mission ended before the action could finish"
   },
   "es": {
     "action.air_scrubber.clean_filter.estimate": "Fiabilidad del soporte vital +6 · estrés −2",
@@ -557,6 +558,7 @@
     "room.galley.name": "Cocina",
     "room.medbay.name": "Enfermería",
     "room.ship.name": "La última expedición",
-    "err.world_object_carried": "Un tripulante lleva ese objeto: primero déjalo en la nave."
+    "err.world_object_carried": "Un tripulante lleva ese objeto: primero déjalo en la nave.",
+    "msg.world_mission_over": "La misión terminó antes de que la acción pudiera completarse"
   }
 }

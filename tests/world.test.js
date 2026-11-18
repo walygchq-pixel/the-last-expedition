@@ -57,6 +57,15 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+/** Declaración de la acción `objectId.actionId` en `data/objects.json`. */
+function actionOf(objectId, actionId) {
+  const item = readJson(OBJECTS_FILE).items.find((entry) => entry.id === objectId);
+  assert.ok(item, 'falta el objeto ' + objectId);
+  const action = item.actions.find((entry) => entry.id === actionId);
+  assert.ok(action, 'falta la acción ' + objectId + '.' + actionId);
+  return action;
+}
+
 function place(player, cell) {
   player.x = cell.x;
   player.y = cell.y;
@@ -314,7 +323,10 @@ test('S39/S40: interact puede agendar consecuencias con disparador temporal o de
   const entry = game.log.entries[game.log.entries.length - 1];
   assert.equal(entry.code, 'cons.object.waste_vent');
   assert.equal(entry.whyKey, 'cons.why.waste_vent');
-  assert.equal(entry.dueDay, 2);
+  // La consecuencia se agenda al terminar la acción (S90), así que el disparador
+  // temporal sale del día en que la acción acabó, no del que empezó.
+  assert.equal(entry.dueDay, game.log.now.day + 2, 'disparador temporal a dos días');
+  assert.equal(Math.round(entry.dueDay), 2, 'la acción de 1 h no mueve el disparador de día');
   assert.equal(entry.dueEvents, 3);
   assert.equal(entry.cause, 'object');
   assert.ok(game.pantry.waste >= 0);
@@ -396,6 +408,98 @@ test('S32: todas las acciones del catálogo se aplican sin romper el estado de l
   assert.ok(game.pantry.waste >= 0 && game.pantry.waste <= 100);
   assert.ok(game.log.entries.length >= 3, 'las acciones con consecuencia quedan agendadas');
   assert.doesNotThrow(() => JSON.stringify(gameModule.getState(game)));
+});
+
+test('S88: toda acción de los objetos declara horas de misión mayores que cero', () => {
+  const objectData = readJson(OBJECTS_FILE);
+  const missing = [];
+  const invalid = [];
+  objectData.items.forEach((item) => {
+    item.actions.forEach((action) => {
+      const name = item.id + '.' + action.id;
+      if (action.hours === undefined) {
+        missing.push(name);
+        return;
+      }
+      if (typeof action.hours !== 'number' || !Number.isFinite(action.hours) || action.hours <= 0) {
+        invalid.push(name + '=' + String(action.hours));
+      }
+    });
+  });
+  assert.deepEqual(missing, [], 'acciones sin duración en horas de misión (S90)');
+  assert.deepEqual(invalid, [], 'acciones con una duración que no es un número positivo');
+
+  // La tabla tiene que ser coherente con `ACTION_HOURS`: un mismo tipo de acción no
+  // puede costar una cosa en el núcleo y otra en el mundo.
+  const shared = Object.keys(gameModule.ACTION_HOURS).filter((type) => type !== 'finish');
+  const mismatched = [];
+  objectData.items.forEach((item) => {
+    item.actions.forEach((action) => {
+      if (shared.indexOf(action.id) === -1) return;
+      if (action.hours !== gameModule.ACTION_HOURS[action.id]) {
+        mismatched.push(item.id + '.' + action.id + '=' + action.hours + ' (núcleo ' + gameModule.ACTION_HOURS[action.id] + ')');
+      }
+    });
+  });
+  assert.deepEqual(mismatched, [], 'duraciones que contradicen ACTION_HOURS');
+});
+
+test('S90: una interacción cobra exactamente sus horas y el mundo vive durante la acción', () => {
+  const game = makeGame();
+  const world = makeWorld(game);
+  const actor = world.players.list[0];
+  const bed = objects.find(world, 'bunk_beds');
+  const action = actionOf('bunk_beds', 'sleep');
+  place(actor, { x: bed.x, y: bed.y });
+
+  const hoursBefore = game.clock.hours;
+  const hungerBefore = game.crew.members[0].hunger;
+  const result = objects.interact(world, 'bunk_beds', 'sleep', actor.id);
+
+  assert.equal(result.ok, true, JSON.stringify(result.codes));
+  assert.equal(result.hours, action.hours, 'la interacción informa las horas que cobró');
+  assert.equal(
+    Math.round((game.clock.hours - hoursBefore) * 100) / 100,
+    action.hours,
+    'la interacción cobra las horas declaradas por la acción'
+  );
+  assert.ok(
+    game.crew.members[0].hunger > hungerBefore,
+    'el mundo evoluciona mientras se ejecuta la acción (S90/C-11)'
+  );
+});
+
+test('S90: una interacción rechazada no cobra tiempo de misión', () => {
+  const game = makeGame();
+  const world = makeWorld(game);
+  const engineer = world.players.list[0];
+  const cook = world.players.list[1];
+
+  const hoursBefore = game.clock.hours;
+  const usesBefore = Object.assign({}, objects.find(world, 'fridge').uses);
+
+  const rejected = [
+    objects.interact(world, 'no-existe', 'open', engineer.id),
+    objects.interact(world, 'fridge', 'no-existe', engineer.id),
+    objects.interact(world, 'fridge', 'open', 'p9')
+  ];
+  place(cook, { x: 6, y: 4 });
+  rejected.push(objects.interact(world, 'fridge', 'service', cook.id)); // rol equivocado
+  place(engineer, { x: 15, y: 21 });
+  rejected.push(objects.interact(world, 'conduits', 'patch', engineer.id)); // falta la herramienta
+  place(engineer, { x: 2, y: 2 });
+  rejected.push(objects.interact(world, 'bunk_beds', 'sleep', engineer.id)); // fuera de alcance
+
+  rejected.forEach((result) => assert.equal(result.ok, false));
+  assert.equal(game.clock.hours, hoursBefore, 'rechazar la acción no cuesta tiempo');
+  assert.deepEqual(objects.find(world, 'fridge').uses, usesBefore, 'un rechazo no consume el uso');
+
+  // La misma acción con el actor en su sitio sí cobra: el contraste es el punto.
+  const bed = objects.find(world, 'bunk_beds');
+  place(engineer, { x: bed.x, y: bed.y });
+  const accepted = objects.interact(world, 'bunk_beds', 'sleep', engineer.id);
+  assert.equal(accepted.ok, true);
+  assert.ok(game.clock.hours > hoursBefore, 'la acción aceptada sí cobra sus horas');
 });
 
 test('S8: controles por defecto para cuatro jugadores y reasignación de teclas', () => {

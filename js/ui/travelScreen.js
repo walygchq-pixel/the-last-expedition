@@ -400,6 +400,15 @@
           return t(action.estimateKey, action.params);
         });
       }
+      // S88: what the decision costs in mission time, before taking it.
+      if (action.hours > 0) {
+        button.appendChild(
+          ctx.el('span', {
+            class: 'estimate',
+            text: t('action.duration', { hours: tr.formatNumber(action.hours) })
+          })
+        );
+      }
       return button;
     }
 
@@ -1355,6 +1364,10 @@
           ctx.el('b', { text: t(action.labelKey) }),
           action.estimateKey
             ? ctx.el('span', { class: 'estimate', text: t(action.estimateKey) })
+            : null,
+          // S88: the price of the action in mission hours, shown where it is chosen.
+          action.hours > 0
+            ? ctx.el('span', { class: 'estimate', text: t('action.duration', { hours: tr.formatNumber(action.hours) }) })
             : null
         ]);
         list.appendChild(button);

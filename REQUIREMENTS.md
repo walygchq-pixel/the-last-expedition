@@ -164,7 +164,7 @@ manual measurement or inspection recorded in `odd/tasks/the-last-expedition.md`.
 
 | Requirement | What it asks for | Where | Evidence |
 | --- | --- | --- | --- |
-| I-1 | `en` and `es` with full parity | `data/locales/{en,es}.json` (1168 keys) | T (parity and forms) |
+| I-1 | `en` and `es` with full parity | `data/locales/{en,es}.json` | T (parity and forms) |
 | I-2 | Live language switch | `js/i18n` (`onChange`), `shell` (`rerender`) | T · H (language button verified by state) |
 | I-3, I-11 | Unique keys; content referenced by key | `data/**` | T coverage |
 | I-4 | Fails if a key is missing | `tests/i18n.test.js`, `tests/i18n-coverage.test.js` | **T** |

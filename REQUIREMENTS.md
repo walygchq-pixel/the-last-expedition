@@ -194,9 +194,9 @@ sheet as if they were already met.
 
 | Change | What it changes | Status |
 | --- | --- | --- |
-| S87 | Three clock rates: reading pauses, decisions run at ×1 fixed, movement and waiting at the chosen speed; opening a link window drops the clock to ×1 | pending |
-| S88 | Every substantive action costs mission hours; no substantive action may cost zero | pending |
-| S89 | The link window is measured in mission hours and stays open at least 15 real seconds at ×1 | pending |
+| S87 | Three clock rates: reading pauses, decisions run at ×1 fixed, movement and waiting at the chosen speed; opening a link window drops the clock to ×1 | core done; UI pending (T27) |
+| S88 | Every substantive action costs mission hours; no substantive action may cost zero | done |
+| S89 | The link window is measured in mission hours and stays open at least 15 real seconds at ×1 | done |
 | S90 | Every substantive action is durative: the clock runs during it and the world evolves; it cannot be paused without cancelling | pending |
 | S91 | Transmitting takes time proportional to volume and bandwidth; if the window closes mid-transfer, what was sent is kept and the rest is subject to C-1 | pending |
 | S92 | Role is skill, not permission: engineer 2 h without parts, other role 4 h with a spare part, without either only cannibalisation; no dice | pending |

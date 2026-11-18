@@ -57,6 +57,28 @@
   'use strict';
 
   var SUBSTEP_DAYS = 0.25;
+
+  /**
+   * Mission hours each action costs (S88, C-11). No substantive action is free: time
+   * is the price of deciding, and the world keeps moving while an action happens.
+   * `finish` appears with 0 because closing the mission is not an in-world act.
+   */
+  var ACTION_HOURS = {
+    eat: 0.5,
+    drink: 0.25,
+    rest: 8,
+    repair: 4,
+    service: 2,
+    cannibalize: 6,
+    clean: 1,
+    transmit: 1,
+    toggle_instrument: 0.25,
+    event_option: 0.5,
+    propose: 0.5,
+    vote: 0.25,
+    finish: 0
+  };
+  var ACTION_TYPES = Object.keys(ACTION_HOURS);
   var VOTE_MS = 30000;
   var FOOD_FRESHNESS_DEFAULT = 92;
 
@@ -358,12 +380,32 @@
       return { advancedDays: 0, pendingEvents: game.pendingEvents.length, ended: false };
     }
 
+    // A vote is a decision surface: the clock keeps running, pinned to ×1 (S87).
+    time.setLayers(game.clock, { decision: !!game.vote });
+    var before = time.days(game.clock);
     var step = time.advance(game.clock, realMs);
     // The clock is advanced substep by substep: each substep has to see its own
     // mission hour, and if a pending event breaks the loop no excess simulated
     // time is left over and the clock is not left ahead (R3-TICK-PENDING).
     game.clock.hours -= step.deltaHours;
-    var remaining = step.deltaDays;
+    runSimulation(game, step.deltaDays);
+    var simulated = time.days(game.clock) - before;
+    settle(game);
+    return {
+      advancedDays: round1(Math.max(0, simulated) * 100) / 100,
+      pendingEvents: game.pendingEvents.length,
+      ended: game.status !== 'travel'
+    };
+  }
+
+  /**
+   * Runs the simulation forward by `days`, in substeps, stopping on a status change or
+   * on a pending event. Shared by `tick` and by the time an action costs (S88), so an
+   * action and the passage of time cannot disagree about the world.
+   * @returns {number} days actually simulated
+   */
+  function runSimulation(game, days) {
+    var remaining = days;
     while (remaining > 0) {
       var slice = Math.min(SUBSTEP_DAYS, remaining);
       game.clock.hours += slice * time.HOURS_PER_DAY;
@@ -373,16 +415,15 @@
       // A pending event stops the clock on the spot.
       if (game.pendingEvents.length > 0) break;
     }
+    return days - Math.max(0, remaining);
+  }
 
+  /** Post-step bookkeeping shared by every path that moves the clock. */
+  function settle(game) {
     recomputeResources(game);
     game.objective = refreshObjective(game);
     game.rngState = game.rng.state();
     checkEnd(game);
-    return {
-      advancedDays: round1((step.deltaDays - Math.max(0, remaining)) * 100) / 100,
-      pendingEvents: game.pendingEvents.length,
-      ended: game.status !== 'travel'
-    };
   }
 
   /** A simulation step of at most 0.25 days. */
@@ -671,6 +712,26 @@
     var input = action || {};
     if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
 
+    var result = dispatchAction(game, input);
+    chargeActionTime(game, input.type);
+    return result;
+  }
+
+  /**
+   * Charges an action's mission time (S88, C-11) and lets the world live through it:
+   * the clock runs, systems wear, needs grow and a consequence can come due while the
+   * crew acts. A failed attempt still pays, so trying has a price.
+   */
+  function chargeActionTime(game, type) {
+    var hours = Number(ACTION_HOURS[type]);
+    if (!isFinite(hours) || hours <= 0) return 0;
+    if (game.status !== 'travel') return 0;
+    runSimulation(game, hours / time.HOURS_PER_DAY);
+    settle(game);
+    return hours;
+  }
+
+  function dispatchAction(game, input) {
     switch (input.type) {
       case 'eat':
         return doEat(game, input);
@@ -1142,6 +1203,8 @@
 
   return {
     COLLECTIVE_DECISIONS: COLLECTIVE_DECISIONS,
+    ACTION_HOURS: ACTION_HOURS,
+    ACTION_TYPES: ACTION_TYPES,
     createGame: createGame,
     restoreGame: restoreGame,
     tick: tick,

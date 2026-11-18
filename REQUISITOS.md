@@ -194,9 +194,9 @@ como si ya estuvieran cumplidos.
 
 | Cambio | Qué cambia | Estado |
 | --- | --- | --- |
-| S87 | Tres ritmos de reloj: lectura pausa, decisión corre a ×1 fijo, movimiento y espera a la velocidad elegida; al abrirse una ventana de enlace el reloj baja a ×1 | pendiente |
-| S88 | Toda acción sustantiva cuesta horas de misión; ninguna acción sustantiva puede costar cero | pendiente |
-| S89 | La ventana de enlace se mide en horas de misión y dura al menos 15 s reales a ×1 | pendiente |
+| S87 | Tres ritmos de reloj: lectura pausa, decisión corre a ×1 fijo, movimiento y espera a la velocidad elegida; al abrirse una ventana de enlace el reloj baja a ×1 | núcleo hecho; falta la UI (T27) |
+| S88 | Toda acción sustantiva cuesta horas de misión; ninguna acción sustantiva puede costar cero | hecho |
+| S89 | La ventana de enlace se mide en horas de misión y dura al menos 15 s reales a ×1 | hecho |
 | S90 | Toda acción sustantiva es durativa: el reloj corre durante ella y el mundo evoluciona; no se pausa sin cancelarla | pendiente |
 | S91 | Transmitir tarda según volumen y ancho de banda; si la ventana se cierra a mitad, lo enviado se conserva y el resto queda sujeto a C-1 | pendiente |
 | S92 | El rol es destreza, no permiso: ingeniero 2 h sin piezas, otro rol 4 h con repuesto, sin repuesto sólo canibalizando; sin dados | pendiente |

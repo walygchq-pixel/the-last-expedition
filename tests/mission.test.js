@@ -106,13 +106,15 @@ test('S22: las cuatro órbitas declaran cobertura, radiación, eclipse y comunic
     assert.ok(orbit.radiation >= 0 && orbit.radiation <= 1, orbit.id + ': radiación fuera de rango');
     assert.ok(orbit.eclipseFraction >= 0 && orbit.eclipseFraction < 1, orbit.id + ': eclipse fuera de rango');
     assert.ok(orbit.comms && Number.isFinite(orbit.comms.bandwidthFactor), orbit.id + ': falta el ancho de banda');
+    // La ventana y el ciclo se declaran en horas de misión (S89): en minutos no se
+    // pueden comparar con el reloj ni con la duración de una acción.
     if (orbit.comms.continuous) {
-      assert.equal(orbit.comms.cycleMinutes, undefined, orbit.id + ': el enlace continuo no usa ciclos');
+      assert.equal(orbit.comms.cycleHours, undefined, orbit.id + ': el enlace continuo no usa ciclos');
     } else {
-      assert.ok(orbit.comms.cycleMinutes > 0, orbit.id + ': falta el ciclo de la ventana');
-      assert.ok(orbit.comms.windowMinutes > 0, orbit.id + ': falta la duración de la ventana');
+      assert.ok(orbit.comms.cycleHours > 0, orbit.id + ': falta el ciclo de la ventana');
+      assert.ok(orbit.comms.windowHours > 0, orbit.id + ': falta la duración de la ventana');
       assert.ok(
-        orbit.comms.windowMinutes < orbit.comms.cycleMinutes,
+        orbit.comms.windowHours < orbit.comms.cycleHours,
         orbit.id + ': la ventana debe ser más corta que el ciclo'
       );
     }

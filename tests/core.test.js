@@ -39,7 +39,8 @@ function fixedRng({ chance = false, int = [1, 1], float = [0, 0] } = {}) {
     int: () => (Array.isArray(int) ? int[1] : int),
     float: () => (Array.isArray(float) ? float[0] : float),
     pick: (list) => list[0],
-    next: () => 0.5
+    next: () => 0.5,
+    state: () => 0.5
   };
 }
 
@@ -224,9 +225,10 @@ test('C-2/S-9: las ventanas de enlace dependen de la órbita y de la antena', ()
   const low = catalog.findOrbit('low');
   const open = comms.windowState({ orbit: low, hours: 0, antennaHealth: 100, commsHealth: 100 });
   assert.equal(open.open, true);
-  const closed = comms.windowState({ orbit: low, hours: 0.5, antennaHealth: 100, commsHealth: 100 });
+  const closed = comms.windowState({ orbit: low, hours: 5, antennaHealth: 100, commsHealth: 100 });
   assert.equal(closed.open, false);
-  assert.ok(closed.nextOpenInMinutes > 0);
+  assert.ok(closed.nextOpenInHours > 0, 'fuera de la ventana hay que saber cuándo vuelve a abrirse');
+  assert.equal(closed.windowHours, 4, 'la ventana baja dura 4 h de misión (S89)');
   const degraded = comms.windowState({ orbit: low, hours: 0, antennaHealth: 50, commsHealth: 100 });
   assert.ok(degraded.bandwidth < open.bandwidth, 'una antena degradada da menos ancho de banda');
 
@@ -546,7 +548,10 @@ test('S-5/R3-VOTE-PENALTY: el desacuerdo reduce la eficiencia 2 días y se recup
   game.applyAction(voted, { type: 'propose', decisionId: 'ration' });
   game.applyAction(voted, { type: 'vote', memberId: 'p1', optionId: 'full' });
   game.applyAction(voted, { type: 'vote', memberId: 'p2', optionId: 'half' });
-  assert.deepEqual(voted.penalty, { factor: 0.1, daysLeft: 2 });
+  // Votar cuesta tiempo (S88), así que la penalización empieza a correr al votar: se
+  // exige que arranque entera, no que siga intacta.
+  assert.equal(voted.penalty.factor, 0.1);
+  assert.ok(voted.penalty.daysLeft > 1.9 && voted.penalty.daysLeft <= 2, 'la penalización arranca en 2 días');
 
   // 3. Se consume con el reloj y no queda pegada para siempre.
   let guard = 0;

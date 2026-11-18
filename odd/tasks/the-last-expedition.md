@@ -264,7 +264,7 @@ hasta la falla, o el dilema es decorativo.
 | T28 | S84, S87–S89: ajuste fino de los números jugando y actualización de la fila de evidencia en la trazabilidad | parent | pendiente |
 | T29 | S90, C-11: acciones durativas en el núcleo — el tiempo se cobra antes de resolver, el mundo evoluciona durante la acción, el intento fallido paga y cada acción declara sus horas | parent | hecho |
 | T32 | S88, S90: las acciones de `world/objects` cobran tiempo por el mismo camino, con su duración en `data/objects.json`, y el costo se ve en el radial y en el dock | parent | hecho |
-| T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | pendiente |
+| T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | hecho |
 | T31 | S92, C-11: rol como destreza — ingeniero 2 h sin piezas, otro rol 4 h con repuesto, sin repuesto sólo canibalización; sin dados | parent | pendiente |
 
 ## Log

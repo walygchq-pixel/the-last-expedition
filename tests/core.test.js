@@ -724,7 +724,60 @@ test('S90: un intento fallido también paga su tiempo', () => {
   assert.equal(resultado.ok, false, 'no se transmite fuera de la ventana');
   assert.equal(
     Math.round((state.clock.hours - horasAntes) * 100) / 100,
-    1,
-    'el intento fallido cuesta la hora igual: la demora es la mecánica (C-11)'
+    0.25,
+    'el intento fallido cuesta el piso igual: la demora es la mecánica (C-11)'
+  );
+});
+
+test('S91: si el volumen no entra en la ventana, el envío se corta y el resto queda a bordo', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'corte',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  datastore.produce(state.datastore, 'radar', 40);
+  // Órbita media: la ventana dura 8 h de cada 48, así que a las 7,5 h queda media hora.
+  state.clock.hours = 7.5;
+  const horasAntes = state.clock.hours;
+
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  const codigos = resultado.codes.map((item) => item.code);
+
+  assert.equal(resultado.ok, true);
+  assert.ok(codigos.includes('msg.transmitted_partial'), 'el juego avisa que la ventana cortó el envío');
+  assert.ok(state.datastore.transmitted > 0, 'algo salió');
+  assert.ok(state.datastore.total > 0, 'lo que no entró en la ventana queda a bordo');
+  assert.ok(state.clock.hours > horasAntes, 'transmitir consume tiempo de misión, no sale gratis');
+});
+
+test('S91: si el volumen entra en la ventana, sale completo y sin aviso', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'completo',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  datastore.produce(state.datastore, 'radar', 5);
+  state.clock.hours = 0;
+
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  const codigos = resultado.codes.map((item) => item.code);
+
+  assert.equal(resultado.ok, true);
+  assert.ok(!codigos.includes('msg.transmitted_partial'), 'entra completo, no hay corte que avisar');
+  assert.ok(
+    state.datastore.transmitted >= 5,
+    'salió todo lo que había al empezar; lo que quede a bordo se produjo durante el envío (S90)'
   );
 });

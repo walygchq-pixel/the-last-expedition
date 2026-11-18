@@ -71,7 +71,9 @@
     service: 2,
     cannibalize: 6,
     clean: 1,
-    transmit: 1,
+    // Floor only: the real cost of a transmission comes from volume and bandwidth (S91),
+    // and `doTransmit` charges the rest on top of this.
+    transmit: 0.25,
     toggle_instrument: 0.25,
     event_option: 0.5,
     propose: 0.5,
@@ -948,27 +950,48 @@
         severity: 'warn'
       };
     }
-    var capacity = comms.windowCapacity({
-      orbit: game.design.orbit || {},
-      hours: game.clock.hours,
-      antennaHealth: game.systems.comms.health,
-      commsHealth: look.commsQuality * 100
-    });
+    var pending = game.datastore.total;
+    if (!(pending > 0)) {
+      return { ok: false, codes: [{ code: 'msg.no_data' }], severity: 'warn' };
+    }
+
+    // S91: the transfer takes mission time proportional to volume and bandwidth, and the
+    // window can close in the middle. Whatever got through is kept; the rest stays on
+    // board, where the memory cap (C-1) may lose it.
+    var perHour = Math.max(0.1, state.bandwidth * 12);
+    var neededHours = pending / perHour;
+    var windowHoursLeft = Math.max(0, state.hoursLeftInWindow);
+    var fraction = Math.min(1, windowHoursLeft / neededHours);
+    // The floor hour was already charged by `applyAction` before dispatching.
+    var extra = Math.max(0, neededHours - (ACTION_HOURS.transmit || 0));
+    if (extra > 0) {
+      chargeMissionHours(game, extra);
+      if (game.status !== 'travel') {
+        return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+      }
+    }
+
+    var capacity = Math.round(pending * fraction * 10) / 10;
     var priority = input.priority && input.priority.length ? input.priority : datastore.defaultPriority(game.datastore);
     var result = datastore.transmit(game.datastore, priority, capacity);
     game.stats.transmissions += 1;
     game.stats.dataTransmitted = round1(game.stats.dataTransmitted + result.total);
     recomputeResources(game);
     game.objective = refreshObjective(game);
-    return {
-      ok: true,
-      codes: [{
-        code: 'msg.transmitted',
-        params: { amount: result.total, remaining: result.remaining, capacity: capacity }
-      }],
-      severity: 'info',
-      detail: result
-    };
+
+    var codes = [{
+      code: 'msg.transmitted',
+      params: { amount: result.total, remaining: result.remaining, capacity: capacity },
+      severity: 'info'
+    }];
+    if (fraction < 1) {
+      codes.push({
+        code: 'msg.transmitted_partial',
+        params: { remaining: result.remaining, window: Math.round(windowHoursLeft * 10) / 10 },
+        severity: 'warn'
+      });
+    }
+    return { ok: true, codes: codes, severity: fraction < 1 ? 'warn' : 'info', detail: result };
   }
 
   function doToggleInstrument(game, input) {

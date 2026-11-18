@@ -62,7 +62,7 @@
    * State of the link window at a given mission hour.
    * @param {Object} ctx `{orbit, hours, antennaHealth, commsHealth}`
    * @returns {{open:boolean, bandwidth:number, fraction:number, windowHours:number,
-   *   cycleHours:number, nextOpenInHours:number}}
+   *   cycleHours:number, nextOpenInHours:number, hoursLeftInWindow:number}}
    */
   function windowState(ctx) {
     var context = ctx || {};
@@ -81,7 +81,8 @@
         fraction: factor,
         windowHours: HOURS_PER_DAY,
         cycleHours: 0,
-        nextOpenInHours: 0
+        nextOpenInHours: 0,
+        hoursLeftInWindow: HOURS_PER_DAY
       };
     }
 
@@ -95,7 +96,10 @@
       fraction: factor,
       windowHours: spec.windowHours,
       cycleHours: cycleHours,
-      nextOpenInHours: nextOpenInHours
+      nextOpenInHours: nextOpenInHours,
+      // How long the current window still has to run, in mission hours (S91): a transfer
+      // that needs more than this is cut when the window closes.
+      hoursLeftInWindow: open ? spec.windowHours - position : 0
     };
   }
 

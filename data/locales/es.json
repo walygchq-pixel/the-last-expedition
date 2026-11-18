@@ -1180,5 +1180,7 @@
   "unit.wh": "Wh",
   "warn.budget_tight": "Quedan solo {left} M€: una reparación o una maniobra pueden agotar el presupuesto",
   "warn.no_instruments": "No hay instrumentos a bordo: la misión no recogerá datos",
-  "warn.power_tight": "Margen de potencia de solo {margin} W: un eclipse vacía las baterías"
+  "warn.power_tight": "Margen de potencia de solo {margin} W: un eclipse vacía las baterías",
+  "msg.no_data": "No hay datos a bordo para transmitir",
+  "msg.transmitted_partial": "La ventana se cerró durante el envío: quedaron {remaining} unidades a bordo, al enlace le quedaban {window} h"
 }

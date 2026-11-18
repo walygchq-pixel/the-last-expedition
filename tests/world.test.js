@@ -430,11 +430,12 @@ test('S88: toda acción de los objetos declara horas de misión mayores que cero
   assert.deepEqual(invalid, [], 'acciones con una duración que no es un número positivo');
 
   // La tabla tiene que ser coherente con `ACTION_HOURS`: un mismo tipo de acción no
-  // puede costar una cosa en el núcleo y otra en el mundo. `transmit` queda afuera: en el
-  // núcleo su valor es un **piso**, porque el costo real depende del volumen y del ancho
-  // de banda (S91), y en el mundo no hay volumen que calcular.
+  // puede costar una cosa en el núcleo y otra en el mundo. Dos quedan afuera porque en el
+  // núcleo su valor es un **piso**, no un precio fijo, y el costo real depende de algo que
+  // el dato no sabe: `transmit` del volumen y el ancho de banda (S91), `repair` del rol de
+  // quien repara (S92: ingeniero 2 h, otro rol 4 h con repuesto).
   const shared = Object.keys(gameModule.ACTION_HOURS).filter(
-    (type) => type !== 'finish' && type !== 'transmit'
+    (type) => type !== 'finish' && type !== 'transmit' && type !== 'repair'
   );
   const mismatched = [];
   objectData.items.forEach((item) => {

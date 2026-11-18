@@ -67,7 +67,8 @@
     eat: 0.5,
     drink: 0.25,
     rest: 8,
-    repair: 4,
+    // Floor only: an engineer spends this, anyone else pays REPAIR_EXTRA_HOURS more.
+    repair: 2,
     service: 2,
     cannibalize: 6,
     clean: 1,
@@ -81,6 +82,10 @@
     finish: 0
   };
   var ACTION_TYPES = Object.keys(ACTION_HOURS);
+  // S92: skill changes time and parts, never the dice. An engineer repairs in the floor
+  // time without consuming anything; anyone else needs a spare part and two more hours.
+  var REPAIR_EXTRA_HOURS = 2;
+  var SPARES_ON_BOARD = 3;
   var VOTE_MS = 30000;
   var FOOD_FRESHNESS_DEFAULT = 92;
 
@@ -242,6 +247,8 @@
       vote: null,
       // Temporary efficiency penalty after a disagreement (S-5).
       penalty: null,
+      // Spare parts on board (S92): the engineer does not need them, anyone else does.
+      spares: SPARES_ON_BOARD,
       votes: { total: 0, agreed: 0 },
       stats: {
         repairs: 0,
@@ -867,6 +874,21 @@
     var system = game.systems[input.systemId];
     if (!system) return { ok: false, codes: [{ code: 'msg.unknown_system' }] };
     var actor = crew.member(game.crew, input.memberId);
+    var skilled = Boolean(actor && actor.alive && actor.role === 'engineer');
+    // S92: without the right skill the repair needs a spare part and two more hours. No
+    // dice: either you have the part or you do not, and cannibalising is the way out.
+    if (!skilled) {
+      if (!(game.spares > 0)) {
+        return {
+          ok: false,
+          codes: [{ code: 'msg.no_spare', params: { system: 'sys.' + input.systemId + '.name' } }],
+          severity: 'warn'
+        };
+      }
+      game.spares -= 1;
+      chargeMissionHours(game, REPAIR_EXTRA_HOURS);
+      if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+    }
     var bonus = actor && actor.alive ? crew.roleModifier(actor.role, 'repair') : 1;
     var points = systems.repair(game.systems, input.systemId, 28 * bonus * penaltyFactor(game));
     game.stats.repairs += 1;
@@ -1199,6 +1221,7 @@
       flags: game.flags,
       vote: game.vote,
       penalty: game.penalty || null,
+      spares: game.spares,
       votes: game.votes,
       stats: game.stats,
       journal: game.journal,
@@ -1217,6 +1240,9 @@
     var state = JSON.parse(JSON.stringify(saved));
     var generator = rngModule.createRng(state.rngState === undefined ? state.seed : state.rngState);
     var game = Object.assign({}, state);
+    // A save written before S92 carries no spares: without this default the crew could
+    // never repair again, and the failure would look like a game rule, not a migration.
+    if (!isFinite(game.spares)) game.spares = SPARES_ON_BOARD;
     game.rng = generator;
     game.difficulty = events.profileFor(state.difficultyId);
     game.engine = events.createEngine(game.difficulty);

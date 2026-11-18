@@ -1182,5 +1182,6 @@
   "warn.no_instruments": "No instruments on board: the mission will collect no data",
   "warn.power_tight": "Power margin of only {margin} W: an eclipse drains the batteries",
   "msg.no_data": "There is no data on board to transmit",
-  "msg.transmitted_partial": "The window closed during the transfer: {remaining} units stayed on board, the link had {window} h left"
+  "msg.transmitted_partial": "The window closed during the transfer: {remaining} units stayed on board, the link had {window} h left",
+  "msg.no_spare": "There is no spare part on board: repair it by cannibalising another system or wait for an engineer"
 }

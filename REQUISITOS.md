@@ -2,7 +2,7 @@
 
 # Trazabilidad de requisitos
 
-Mapa entre la hoja de requerimientos original (§1–§14, 150 requisitos) y este
+Mapa entre la hoja de requerimientos original (§1–§14) y este
 repositorio. Cada fila dice **dónde** está implementado y **con qué se verificó**.
 Las pruebas se corren con `npm test`; el humo de navegador con `npm run smoke`.
 
@@ -183,6 +183,20 @@ headless · **M** = medición o inspección manual registrada en `odd/tasks/the-
 Las veinte suposiciones están implementadas y documentadas una por una en la
 sección **«Decisiones de diseño»** de [README.es.md](README.es.md), con la columna
 «Dónde» indicando el archivo que las garantiza.
+
+## Cambios de contrato aprobados, pendientes de implementación
+
+<!-- section: approved-changes -->
+
+Aprobados por el autor y escritos en la spec (`odd/tasks/the-last-expedition.md`, contrato C-10 y
+requisitos S87–S89), todavía **no implementados**. Figuran acá para que nadie lea el resto de la hoja
+como si ya estuvieran cumplidos.
+
+| Cambio | Qué cambia | Estado |
+| --- | --- | --- |
+| S87 | Tres ritmos de reloj: lectura pausa, decisión corre a ×1 fijo, movimiento y espera a la velocidad elegida; al abrirse una ventana de enlace el reloj baja a ×1 | pendiente |
+| S88 | Toda acción sustantiva cuesta horas de misión; ninguna acción sustantiva puede costar cero | pendiente |
+| S89 | La ventana de enlace se mide en horas de misión y dura al menos 15 s reales a ×1 | pendiente |
 
 ## Lo que no está verificado
 

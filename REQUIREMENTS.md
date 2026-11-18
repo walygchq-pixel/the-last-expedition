@@ -2,7 +2,7 @@
 
 # Requirements traceability
 
-Map between the original requirements sheet (§1–§14, 150 requirements) and this repository.
+Map between the original requirements sheet (§1–§14) and this repository.
 Every row says **where** it is implemented and **what** verified it. Tests run with
 `npm test`; the browser smoke run with `npm run smoke`.
 
@@ -183,6 +183,20 @@ manual measurement or inspection recorded in `odd/tasks/the-last-expedition.md`.
 The twenty assumptions are implemented and documented one by one in the
 **"Design decisions"** section of [README.md](README.md), with the "Where" column
 naming the file that guarantees each one.
+
+## Approved contract changes, pending implementation
+
+<!-- section: approved-changes -->
+
+Approved by the author and written into the spec (`odd/tasks/the-last-expedition.md`, contract C-10 and
+requirements S87–S89), not implemented yet. They are listed here so nobody reads the rest of this
+sheet as if they were already met.
+
+| Change | What it changes | Status |
+| --- | --- | --- |
+| S87 | Three clock rates: reading pauses, decisions run at ×1 fixed, movement and waiting at the chosen speed; opening a link window drops the clock to ×1 | pending |
+| S88 | Every substantive action costs mission hours; no substantive action may cost zero | pending |
+| S89 | The link window is measured in mission hours and stays open at least 15 real seconds at ×1 | pending |
 
 ## What is not verified
 

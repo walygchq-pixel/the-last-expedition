@@ -123,6 +123,17 @@ acción sustantiva puede costar cero. S89: la **ventana de enlace se mide en hor
 ventana finita permanezca abierta al menos 15 s reales a ×1, y dos pruebas lo verifican: viabilidad
 por escenario y dificultad, y ventana mínima por órbita.
 
+**Decisiones de costo compuesto (§6.4, nuevo).** S90: toda acción sustantiva es **durativa** —
+declara una duración en horas de misión, el reloj corre durante ella a la velocidad elegida y no se
+puede pausar sin cancelarla, y los efectos se resuelven al final, con el mundo habiendo evolucionado
+mientras tanto. Una acción fallida también cobra su tiempo. S91: **transmitir tarda** en proporción
+al volumen y al ancho de banda; si la ventana se cierra a mitad del envío, lo enviado se conserva y
+el resto queda a bordo sujeto a la capacidad de memoria (C-1), que puede perderlo. S92: el rol es
+**destreza, no permiso** — el ingeniero repara en 2 h sin piezas; otro rol tarda 4 h y consume un
+repuesto; sin rol adecuado ni repuesto sólo queda **canibalizar**, que repara al instante, baja 15–25
+de fiabilidad al donante y agenda la avería a 3–6 días o 5 eventos (V-10). Sin dados en las manos del
+jugador: el azar queda en las fallas de la nave, con semilla explícita (C-4).
+
 ## Contracts
 
 Decisiones transversales congeladas antes de escribir código. Cualquier cambio acá reabre tareas.
@@ -208,6 +219,17 @@ un solo cuadro de render avanzaba 12,8 minutos de misión, más que la ventana e
 decidir eliminaría la tensión; no pausar nada la hacía injugable. Tres ritmos resuelven las dos
 cosas a la vez.
 
+**C-11. Decisiones de costo compuesto.** Ninguna acción sustantiva se resuelve en el mismo instante
+en que se elige: declara una duración y el mundo sigue viviendo durante ella. Esa demora **es** la
+mecánica — el soporte vital se degrada mientras transmitís, la ventana puede cerrarse a mitad de la
+transmisión, y el intento fallido cobra igual su tiempo. La habilidad del rol se expresa en **tiempo
+y piezas**, nunca en probabilidad de éxito: el jugador tiene que poder planificar y equivocarse por
+su decisión, no por una tirada. El azar vive en la nave que falla mientras esperás, con semilla
+explícita (C-4). Tres guardas lo sostienen: una acción en curso no se pausa sin cancelarse; una
+ventana puede cerrarse a mitad de una transmisión y lo que sobra se pierde según C-1; y las
+duraciones de acción deben ser del mismo orden de magnitud que las ventanas de enlace y que el tiempo
+hasta la falla, o el dilema es decorativo.
+
 ## Tasks
 
 | ID | Requisitos | Ruta | Estado |
@@ -240,6 +262,9 @@ cosas a la vez.
 | T26 | S87–S89: `js/core/time.js` (día de 90 s), `js/core/game.js` (costos de acción, pausa por capa, ritmo de decisión), `js/core/comms.js` + `data/orbits.json` (ventanas en horas), con las dos pruebas nuevas en rojo primero | parent | pendiente |
 | T27 | S87–S89: HUD con el costo de tiempo en el radial de acciones, y pausa de lectura en tutorial, glosario, ajustes e informe | parent | pendiente |
 | T28 | S84, S87–S89: ajuste fino de los números jugando y actualización de la fila de evidencia en la trazabilidad | parent | pendiente |
+| T29 | S90, C-11: acciones durativas — resolver la acción a través de su duración, reloj corriendo, sin pausa que no cancele, y efecto al final | parent | pendiente |
+| T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | pendiente |
+| T31 | S92, C-11: rol como destreza — ingeniero 2 h sin piezas, otro rol 4 h con repuesto, sin repuesto sólo canibalización; sin dados | parent | pendiente |
 
 ## Log
 
@@ -458,3 +483,22 @@ cosas a la vez.
   número publicado sin contar; la cabecera ya no publica ninguno.
   Rebanadas: T25 contrato (esta entrada), T26 núcleo con las dos pruebas nuevas en rojo primero, T27
   UI, T28 ajuste jugando.
+
+- **L18 (decisiones de costo compuesto).** El humano propuso que el dominó sea general: reparar el
+  soporte vital cuesta tiempo y durante ese tiempo el sistema sigue degradándose; transmitir tarda y
+  la ventana puede cerrarse a mitad, y lo no enviado se pierde por memoria limitada; y el rol
+  («científico, ingeniero…») debería dar más posibilidades de reparar sin consumir pieza.
+  Verificado contra el código: el dominó ya tiene columna vertebral (la degradación se propaga por
+  `systems.effects()`, el soporte vital mata despacio por V-8/V-9, canibalizar ya es la opción
+  garantizada y dañina de V-10, y la memoria limitada de C-1 ya pierde lo que no entra). Lo que
+  faltaba: **toda acción se resuelve al instante y ninguna cuesta tiempo**, `doTransmit` manda de una
+  vez sin comparar con el tiempo que queda de ventana, y el rol es un **permiso** (`objects.js:180`),
+  no una destreza.
+  Discusión de diseño: el humano planteaba probabilidad de éxito; se acordó **tiempo y piezas, sin
+  dados** — con dados el jugador no decide, lo roba la tirada, y eso contradice la filosofía de
+  decisiones que el proyecto quiere transmitir. Azar sólo en las fallas de la nave, con semilla
+  (C-4). Corolario numérico que hace tangible el dilema con los números ya elegidos: con 90 s por
+  día, una hora de misión son 3,75 s reales, así que una reparación de 4 h cuesta 15 s y una ventana
+  de órbita baja está abierta exactamente 15 s — reparar te come la ventana.
+  Escrito: C-11 y S90–S92. Rebanadas nuevas: T29 acciones durativas, T30 transmisión parcial, T31 rol
+  como destreza, en ese orden después de T26.

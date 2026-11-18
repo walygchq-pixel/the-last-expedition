@@ -260,7 +260,7 @@ hasta la falla, o el dilema es decorativo.
 | T24 | DM-3/S15: la spec deja de contar grupos y cita la enumeración del requisito; la trazabilidad documenta el mapeo familia → subsistema en las dos ediciones | parent | hecho |
 | T25 | C-10, S84, S87–S89: contrato del modelo de tiempo en este documento y en las dos ediciones de la trazabilidad | parent | hecho |
 | T26 | S87–S89: `js/core/time.js` (día de 90 s), `js/core/game.js` (costos de acción, capas del reloj, ritmo de decisión), `js/core/comms.js` + `data/orbits.json` (ventanas en horas), con las guardas nuevas en rojo primero | parent | hecho |
-| T27 | S87–S89: HUD con el costo de tiempo en el radial de acciones, y pausa de lectura en tutorial, glosario, ajustes e informe | parent | pendiente |
+| T27 | S87, S89: capa de lectura conectada (diálogos y llamadas del tutorial congelan el reloj) y HUD del enlace en horas de misión. El costo de tiempo en el radial de objetos queda para T29, cuando las acciones del mundo cobren su tiempo | parent | hecho |
 | T28 | S84, S87–S89: ajuste fino de los números jugando y actualización de la fila de evidencia en la trazabilidad | parent | pendiente |
 | T29 | S90, C-11: acciones durativas — resolver la acción a través de su duración, reloj corriendo, sin pausa que no cancele, y efecto al final | parent | pendiente |
 | T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | pendiente |

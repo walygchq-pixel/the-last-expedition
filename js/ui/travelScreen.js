@@ -675,7 +675,7 @@
           class: 'tape-sub num',
           text: stateWindow.open
             ? t('travel.comms_capacity', { amount: tr.formatUnit(capacity, 'unit.kb') })
-            : t('travel.comms_next', { minutes: tr.formatNumber(stateWindow.nextOpenInMinutes || 0) })
+            : t('travel.comms_next', { hours: tr.formatNumber(stateWindow.nextOpenInHours || 0) })
         })
       );
 
@@ -743,7 +743,7 @@
       });
       if (!stateWindow.open) {
         ctx.tooltip(transmit, function () {
-          return t('travel.comms_next', { minutes: tr.formatNumber(stateWindow.nextOpenInMinutes || 0) });
+          return t('travel.comms_next', { hours: tr.formatNumber(stateWindow.nextOpenInHours || 0) });
         });
       }
       details.appendChild(transmit);
@@ -1863,7 +1863,10 @@
         runtime.interaction ? freezeActor(controls, runtime.interaction.playerId) : controls,
         delta / 1000
       );
-      var result = gameModule.tick(game, delta);
+      // S87: while a dialog or a tutorial callout is on screen, reading must not cost
+      // mission days, so the clock is frozen for the whole frame.
+      var reading = (state.readingDepth || 0) > 0 || state.tutorialReading === true;
+      var result = gameModule.tick(game, delta, { reading: reading });
 
       if (game.status === 'report') {
         stop();

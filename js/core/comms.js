@@ -62,7 +62,7 @@
    * State of the link window at a given mission hour.
    * @param {Object} ctx `{orbit, hours, antennaHealth, commsHealth}`
    * @returns {{open:boolean, bandwidth:number, fraction:number, windowHours:number,
-   *   cycleHours:number, nextOpenInHours:number, nextOpenInMinutes:number}}
+   *   cycleHours:number, nextOpenInHours:number}}
    */
   function windowState(ctx) {
     var context = ctx || {};
@@ -81,8 +81,7 @@
         fraction: factor,
         windowHours: HOURS_PER_DAY,
         cycleHours: 0,
-        nextOpenInHours: 0,
-        nextOpenInMinutes: 0
+        nextOpenInHours: 0
       };
     }
 
@@ -96,9 +95,7 @@
       fraction: factor,
       windowHours: spec.windowHours,
       cycleHours: cycleHours,
-      nextOpenInHours: nextOpenInHours,
-      // Bridge for the HUD until T27 reads hours: the same value in minutes.
-      nextOpenInMinutes: Math.round(nextOpenInHours * 60)
+      nextOpenInHours: nextOpenInHours
     };
   }
 

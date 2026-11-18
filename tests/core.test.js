@@ -638,3 +638,27 @@ test('R3-TICK-PENDING: el primer evento pendiente corta el reloj en ese subpaso'
   assert.ok(result.advancedDays <= 0.3, 'no se simula más allá del subpaso con evento: ' + result.advancedDays);
   assert.ok(state.clock.hours <= 6.5, 'el reloj no se adelanta a la simulación: ' + state.clock.hours);
 });
+
+test('S87: con una capa de lectura abierta el reloj no avanza, y sin ella sí', () => {
+  const build = () => {
+    const mission = validDesign();
+    return game.createGame({
+      mode: 'campaign',
+      scenario: catalog.findScenario(mission.scenarioId),
+      difficulty: design.profileOf(mission),
+      design: design.toGameDesign(mission),
+      players: [{ id: 'p1', role: 'engineer' }],
+      seed: 'lectura',
+      catalogs: { events: [], food: catalog.foodItems() },
+      evaluateObjective: objectives.runtime
+    });
+  };
+
+  const leyendo = build();
+  const conCapa = game.tick(leyendo, 5000, { reading: true });
+  assert.equal(conCapa.advancedDays, 0, 'leer el tutorial o el glosario no puede costar días de misión');
+
+  const jugando = build();
+  const sinCapa = game.tick(jugando, 5000);
+  assert.ok(sinCapa.advancedDays > 0, 'sin capa de lectura el reloj corre con la velocidad elegida');
+});

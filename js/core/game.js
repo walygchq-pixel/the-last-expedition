@@ -366,7 +366,7 @@
    * Advances the simulation with real milliseconds.
    * @returns {{advancedDays:number, pendingEvents:number, ended:boolean}}
    */
-  function tick(game, realMs) {
+  function tick(game, realMs, layers) {
     if (game.status !== 'travel') return { advancedDays: 0, pendingEvents: 0, ended: true };
 
     if (game.vote) {
@@ -380,8 +380,12 @@
       return { advancedDays: 0, pendingEvents: game.pendingEvents.length, ended: false };
     }
 
-    // A vote is a decision surface: the clock keeps running, pinned to ×1 (S87).
-    time.setLayers(game.clock, { decision: !!game.vote });
+    // S87: reading a dialog or a tutorial callout freezes the clock; a vote is a
+    // decision surface, so the clock keeps running but pinned to ×1.
+    time.setLayers(game.clock, {
+      reading: !!(layers && layers.reading),
+      decision: !!game.vote
+    });
     var before = time.days(game.clock);
     var step = time.advance(game.clock, realMs);
     // The clock is advanced substep by substep: each substep has to see its own
@@ -918,7 +922,7 @@
     if (!state.open) {
       return {
         ok: false,
-        codes: [{ code: 'msg.no_window', params: { minutes: state.nextOpenInMinutes }, severity: 'warn' }],
+        codes: [{ code: 'msg.no_window', params: { hours: state.nextOpenInHours }, severity: 'warn' }],
         severity: 'warn'
       };
     }

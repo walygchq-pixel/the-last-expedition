@@ -432,7 +432,12 @@ test('S-5/RG-11: sin acuerdo se aplica la opción por defecto con penalización'
   assert.equal(state.votes.agreed, 0, 'hubo desacuerdo');
   const penalty = state.log.entries.filter((entry) => entry.code === 'cons.vote_default');
   assert.equal(penalty.length, 1, 'el desacuerdo deja una consecuencia de eficiencia reducida');
-  assert.equal(penalty[0].dueDay - penalty[0].createdDay, 2, 'la penalización dura 2 días (S-5)');
+  // La votación cuesta tiempo (S88), así que se crea a fracción de día: la duración es 2
+  // días con tolerancia de coma flotante, no un entero exacto.
+  assert.ok(
+    Math.abs(penalty[0].dueDay - penalty[0].createdDay - 2) < 1e-9,
+    'la penalización dura 2 días (S-5)'
+  );
 });
 
 test('S-6: en modo individual la votación se resuelve sola', () => {
@@ -661,4 +666,65 @@ test('S87: con una capa de lectura abierta el reloj no avanza, y sin ella sí', 
   const jugando = build();
   const sinCapa = game.tick(jugando, 5000);
   assert.ok(sinCapa.advancedDays > 0, 'sin capa de lectura el reloj corre con la velocidad elegida');
+});
+
+test('S90: la acción cobra su tiempo antes de resolver, y el mundo vive durante ella', () => {
+  const mission = validDesign();
+  const build = () =>
+    game.createGame({
+      mode: 'campaign',
+      scenario: catalog.findScenario(mission.scenarioId),
+      difficulty: design.profileOf(mission),
+      design: design.toGameDesign(mission),
+      players: [{ id: 'p1', role: 'engineer' }],
+      seed: 'durativa',
+      catalogs: { events: [], food: catalog.foodItems() },
+      evaluateObjective: objectives.runtime
+    });
+
+  const state = build();
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  const horasAntes = state.clock.hours;
+  const hambreAntes = state.crew.members[0].hunger;
+  const resultado = game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+
+  assert.equal(resultado.ok, true);
+  assert.equal(
+    Math.round((state.clock.hours - horasAntes) * 100) / 100,
+    4,
+    'reparar cuesta 4 h de misión (S88)'
+  );
+  assert.ok(
+    state.clock.hours > horasAntes,
+    'el reloj tiene que correr durante la acción, no después'
+  );
+  assert.ok(
+    state.crew.members[0].hunger > hambreAntes,
+    'la tripulación siente el paso del tiempo mientras repara (S90)'
+  );
+});
+
+test('S90: un intento fallido también paga su tiempo', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'fallo',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+
+  // Órbita media: la ventana dura 8 h de cada 48, así que en la hora 12 está cerrada.
+  state.clock.hours = 12;
+  const horasAntes = state.clock.hours;
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  assert.equal(resultado.ok, false, 'no se transmite fuera de la ventana');
+  assert.equal(
+    Math.round((state.clock.hours - horasAntes) * 100) / 100,
+    1,
+    'el intento fallido cuesta la hora igual: la demora es la mecánica (C-11)'
+  );
 });

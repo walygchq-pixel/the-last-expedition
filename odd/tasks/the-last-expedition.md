@@ -262,7 +262,8 @@ hasta la falla, o el dilema es decorativo.
 | T26 | S87–S89: `js/core/time.js` (día de 90 s), `js/core/game.js` (costos de acción, capas del reloj, ritmo de decisión), `js/core/comms.js` + `data/orbits.json` (ventanas en horas), con las guardas nuevas en rojo primero | parent | hecho |
 | T27 | S87, S89: capa de lectura conectada (diálogos y llamadas del tutorial congelan el reloj) y HUD del enlace en horas de misión. El costo de tiempo en el radial de objetos queda para T29, cuando las acciones del mundo cobren su tiempo | parent | hecho |
 | T28 | S84, S87–S89: ajuste fino de los números jugando y actualización de la fila de evidencia en la trazabilidad | parent | pendiente |
-| T29 | S90, C-11: acciones durativas — resolver la acción a través de su duración, reloj corriendo, sin pausa que no cancele, y efecto al final | parent | pendiente |
+| T29 | S90, C-11: acciones durativas en el núcleo — el tiempo se cobra antes de resolver, el mundo evoluciona durante la acción, el intento fallido paga y cada acción declara sus horas | parent | hecho |
+| T32 | S88, S90: las acciones de `world/objects` cobran tiempo por el mismo camino, con su duración en `data/objects.json`, y el radial muestra el costo | parent | pendiente |
 | T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | pendiente |
 | T31 | S92, C-11: rol como destreza — ingeniero 2 h sin piezas, otro rol 4 h con repuesto, sin repuesto sólo canibalización; sin dados | parent | pendiente |
 

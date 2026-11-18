@@ -705,6 +705,11 @@
     });
 
     actions.push({ type: 'finish', labelKey: 'action.finish', estimateKey: 'action.finish.estimate' });
+    // Every action carries its price in mission hours (S88), so the UI can show what a
+    // decision costs instead of discovering it afterwards.
+    actions.forEach(function (action) {
+      action.hours = isFinite(ACTION_HOURS[action.type]) ? ACTION_HOURS[action.type] : 0;
+    });
     return actions;
   }
 
@@ -716,8 +721,14 @@
     var input = action || {};
     if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
 
-    var result = dispatchAction(game, input);
+    // S90/C-11: the action occupies time BEFORE it resolves, so the world lives while
+    // the crew acts — life support keeps degrading during a repair — and a failed
+    // attempt still pays, because the delay is the mechanic.
     chargeActionTime(game, input.type);
+    if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+
+    var result = dispatchAction(game, input);
+    settle(game);
     return result;
   }
 

@@ -43,7 +43,8 @@ headless · **M** = medición o inspección manual registrada en `odd/tasks/the-
 | --- | --- | --- | --- |
 | DM-1 | Objetivo primero, con requisitos mínimos | `data/objectives.json`, `js/mission/design.js` | T mission |
 | DM-2 | Lista verificable ✔/✘ | `js/ui/designScreen.js` (lista de comprobación) | H |
-| DM-3 | Nueve grupos de componentes | `data/parts.json` (12 grupos) | T mission (cantidades) |
+| DM-3 | La nave incluye estructura, energía (paneles solares y baterías), comunicaciones (antena de baja y alta ganancia), ordenador de a bordo, control de actitud, soporte vital (aire, agua, alimentos, temperatura), módulos habitables (cocina, mecánica, enfermería, centro de mando) e instrumentos científicos | `data/parts.json` (12 grupos) + `data/instruments.json` (6 instrumentos) | T mission (cantidades) |
+| DM-3 · mapeo | DM-3 enumera familias, no cuenta grupos: dos de ellas se materializan como sus subsistemas —soporte vital en `life_support` + `thermal`, módulos habitables en `galley`, `engineering`, `medbay` y `command`—, porque DM-6 pide origen por módulo (canibalización) y V-7 pide que la degradación de temperatura y agua se vea en la nave. Los instrumentos viven en su propio catálogo porque DM-7/DM-8 les dan otra forma: valor científico por objetivo y ritmo de datos propio. | `data/parts.json`, `data/instruments.json` | T mission |
 | DM-4 | Masa, potencia, coste, datos, fiabilidad; simple y avanzada | `data/parts.json`, `data/instruments.json` | T mission |
 | DM-5 | Impacto inmediato en recursos | `js/mission/design.js` (`liveImpact`), panel de telemetría | H |
 | DM-6 | Origen de cada módulo | `system` por pieza en `data/parts.json`, `js/core/systems.js` (`origins`) | T core |

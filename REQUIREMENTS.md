@@ -43,7 +43,8 @@ manual measurement or inspection recorded in `odd/tasks/the-last-expedition.md`.
 | --- | --- | --- | --- |
 | DM-1 | Objective first, with minimum requirements | `data/objectives.json`, `js/mission/design.js` | T mission |
 | DM-2 | Verifiable ✔/✘ list | `js/ui/designScreen.js` (checklist) | H |
-| DM-3 | Nine component groups | `data/parts.json` (12 groups) | T mission (counts) |
+| DM-3 | The ship includes structure, power (solar panels and batteries), communications (low and high gain antenna), on-board computer, attitude control, life support (air, water, food, temperature), habitable modules (galley, workshop, medical bay, command centre) and scientific instruments | `data/parts.json` (12 groups) + `data/instruments.json` (6 instruments) | T mission (counts) |
+| DM-3 · mapping | DM-3 enumerates families, it does not count groups: two of them are materialised as their sub-systems — life support as `life_support` + `thermal`, habitable modules as `galley`, `engineering`, `medbay` and `command` — because DM-6 asks for an origin per module (cannibalisation) and V-7 asks for temperature and water degradation to be visible inside the ship. Instruments live in their own catalogue because DM-7/DM-8 give them a different shape: scientific value per objective and their own data rate. | `data/parts.json`, `data/instruments.json` | T mission |
 | DM-4 | Mass, power, cost, data, reliability; simple and advanced | `data/parts.json`, `data/instruments.json` | T mission |
 | DM-5 | Immediate impact on resources | `js/mission/design.js` (`liveImpact`), telemetry panel | H |
 | DM-6 | Origin of every module | `system` per part in `data/parts.json`, `js/core/systems.js` (`origins`) | T core |

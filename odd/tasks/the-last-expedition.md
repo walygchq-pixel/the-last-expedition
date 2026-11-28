@@ -21,7 +21,10 @@ votación de 30 s; sin acuerdo, opción por defecto con −10 % en colaboración
 2 días (RG-11, S-5). S12: negociación de prioridades contrapuestas (RG-12).
 
 **Diseño de misión (§4).** S13: objetivo primero, con requisitos mínimos (DM-1). S14: lista
-verificable ✔/✘ durante el diseño (DM-2). S15: los 9 grupos de componentes (DM-3). S16: cada
+verificable ✔/✘ durante el diseño (DM-2). S15: la nave incluye las familias que enumera DM-3
+(estructura, energía con paneles y baterías, antena, ordenador, actitud, soporte vital —aire, agua,
+alimentos y temperatura—, módulos habitables —cocina, mecánica, enfermería y mando— e instrumentos
+científicos); DM-3 enumera, no cuenta grupos. S16: cada
 componente con masa, consumo, coste, datos y fiabilidad, en versión simple y avanzada (DM-4).
 S17: impacto inmediato en recursos al cambiar piezas (DM-5). S18: cada módulo registra su origen
 (DM-6). S19: 6 instrumentos distintos con valor científico por objetivo y ritmo de datos propio
@@ -198,14 +201,15 @@ que cada clave exista en los dos idiomas.
 | T13 | S69–S70 (edición bilingüe): `README.md` pasa a inglés como cara del repositorio y el español queda en `README.es.md` con enlaces cruzados | parent | hecho |
 | T14 | S69–S70: `REQUIREMENTS.md` en inglés como espejo de `REQUISITOS.md`, con enlaces cruzados y con el mismo destino de trazabilidad | parent | hecho |
 | T15 | S69–S70: `tests/docs-parity.test.js` falla si las dos ediciones divergen en esqueleto de secciones o cifras declaradas, y corrige el «83 / 95 pruebas» del README | parent | hecho |
-| T16 | S69/T-4: comentarios en inglés en `js/core` (game, scoring, resources, rng, time, datastore) | worker | pendiente |
-| T17 | S69/T-4: comentarios en inglés en `js/core` (systems, crew, consequences, food, effects, events, comms) | worker | pendiente |
-| T18 | S69/T-4: comentarios en inglés en `js/world` (renderer, shipMap, pathfinding, world) | worker | pendiente |
-| T19 | S69/T-4: comentarios en inglés en `js/world` (players, objects, input) | worker | pendiente |
-| T20 | S69/T-4: comentarios en inglés en `js/ui` (travelScreen, tutorial, shell) | worker | pendiente |
-| T21 | S69/T-4: comentarios en inglés en `js/ui` (designScreen, settingsScreen, reportScreen) + `js/mission` + `js/main.js` | worker | pendiente |
-| T22 | S69/T-4: comentarios en inglés en `js/storage` + `js/i18n` | worker | pendiente |
-| T23 | S69/T-4: comentarios en inglés en `tools` + `css` | worker | pendiente |
+| T16 | S69/T-4: comentarios en inglés en `js/core` (game, scoring, resources, rng, time, datastore) | worker | hecho |
+| T17 | S69/T-4: comentarios en inglés en `js/core` (systems, crew, consequences, food, effects, events, comms) | worker | hecho |
+| T18 | S69/T-4: comentarios en inglés en `js/world` (renderer, shipMap, pathfinding, world) | worker | hecho |
+| T19 | S69/T-4: comentarios en inglés en `js/world` (players, objects, input) | worker | hecho |
+| T20 | S69/T-4: comentarios en inglés en `js/ui` (travelScreen, tutorial, shell) | worker | hecho |
+| T21 | S69/T-4: comentarios en inglés en `js/ui` (designScreen, settingsScreen, reportScreen) + `js/mission` + `js/main.js` | worker | hecho |
+| T22 | S69/T-4: comentarios en inglés en `js/storage` + `js/i18n` | worker | hecho |
+| T23 | S69/T-4: comentarios en inglés en `tools` + `css` | worker | hecho |
+| T24 | DM-3/S15: la spec deja de contar grupos y cita la enumeración del requisito; la trazabilidad documenta el mapeo familia → subsistema en las dos ediciones | parent | hecho |
 
 ## Log
 
@@ -385,3 +389,21 @@ que cada clave exista en los dos idiomas.
   Hallazgo preexistente que la traducción dejó a la vista: el comentario de `js/ui/designScreen.js`
   dice «12 grupos de piezas» y `data/parts.json` tiene 12, mientras S15/DM-3 declara nueve. Se tradujo
   como estaba: es una discrepancia de spec, no de idioma.
+
+- **L16 (DM-3, la discrepancia que no era del producto).** El humano recuperó el documento
+  original (`documento-origial.md`, **fuera del repo a propósito**: es histórico y va a quedar
+  obsoleto a medida que los requisitos cambien, así que no se versiona). DM-3 dice «La nave
+  incluye: …» y enumera; **no dice «nueve grupos» en ninguna parte**. La palabra «nueve» la puso
+  el índice de esta spec al contar las familias, así que la spec afirmaba algo que el requisito
+  nunca dijo, y el mapa de trazabilidad lo delataba con un «(12 grupos)» sin explicación.
+  Verificado contra el dato: las doce filas de `data/parts.json` cubren las familias de DM-3, con
+  dos de ellas materializadas como sus subsistemas (`life_support` + `thermal`; `galley`,
+  `engineering`, `medbay`, `command`) porque DM-6 pide origen por módulo (canibalización) y V-7
+  pide ver la degradación de temperatura y agua en la nave. Los instrumentos quedan fuera de
+  `parts.json` porque el propio documento los separa (§4.2 componentes, §4.3 instrumentos) y
+  DM-7/DM-8 les dan otra forma. DM-7 se cumple exacto: `camera`, `spectrometer`, `radar`,
+  `seismometer`, `magnetometer`, `particle_detector`.
+  Corregido: S15 cita la enumeración en lugar de contar, y las dos ediciones de la trazabilidad
+  llevan la fila «DM-3 · mapeo». No se tocó ninguna otra fila. De paso se corrigieron los estados
+  de T16–T23, que habían quedado en «pendiente» por un reemplazo que no se aplicó: el trabajo
+  estaba hecho y revisado (L15 y los ocho linajes), y la tabla mentía.

@@ -64,7 +64,8 @@ dificultad (V-16). S46: reloj de misión con aceleración ×1/×2/×4/×8, pausa
 consecuencias, y fin por objetivo, vida útil, muerte de todos o nave inoperativa (V-17, V-18, S-1).
 
 **Comunicaciones y datos (§7).** S47: datos con memoria limitada (C-1). S48: transmisión solo en
-ventana según órbita y antena (C-2, S-9). S49: priorizar datos por ventana; ancho de banda bajo
+ventana según órbita y antena (C-2, S-9); la ventana se mide en **horas de misión**, no
+en minutos, para que una ventana finita dure al menos 15 s reales a ×1 (S89). S49: priorizar datos por ventana; ancho de banda bajo
 obliga a elegir (C-3). S50: los datos no transmitidos pierden valor científico (C-4).
 
 **Puntuación (§8).** S51: puntaje por éxito, valor científico, eficiencia, decisiones, supervivencia
@@ -104,9 +105,34 @@ en consola, nunca una clave cruda en pantalla (I-12). S81: UTF-8 declarado y ace
 S82: los diseños toleran +30 % de longitud de texto (I-14). S83: pruebas de i18n en Node: paridad,
 plantillas, fallback y formato (I-15).
 
-**Suposiciones (§14).** S84: 60–120 días de misión; 10–20 s reales por día a velocidad normal
-(S-1). S85: mapa de 40 × 30 casillas con salas, pasillos y esclusa (S-2). S86: A* sobre cuadrícula,
+**Suposiciones (§14).** S84: un día de misión dura **90 s reales a ×1** y la vida útil es
+90/150/200 días según dificultad, con acciones que consumen tiempo de misión (C-10, S87–S89;
+reemplaza la lectura literal de S-1, que pedía 10–20 s por día y 60–120 días de misión — ver
+L17 para el motivo: dos requisitos razonables por separado resultaban incompatibles al
+componerse). S85: mapa de 40 × 30 casillas con salas, pasillos y esclusa (S-2). S86: A* sobre cuadrícula,
 sin colisión entre jugadores (S-19, T-2). Todas las suposiciones S-1…S-20 se documentan en el README.
+
+**Tiempo y presión (§6, nuevo).** S87: el reloj tiene **tres ritmos** y la UI no los improvisa —
+lectura (tutorial, glosario, ajustes, informe) **pausa**; decisión (radial de acción, respuesta a
+evento, votación) **corre a ritmo de decisión, ×1 fijo**, porque la presión es el juego; movimiento
+y espera corren a la velocidad elegida ×1/×2/×4/×8. Al abrirse una ventana de enlace el reloj baja
+solo a ×1. S88: **toda acción sustantiva cuesta tiempo de misión** (comer 0,5 h · reparar 4 h ·
+canibalizar 6 h · transmitir 1 h · servicio 2 h · dormir 8 h · cruzar la nave ~15 min); ninguna
+acción sustantiva puede costar cero. S89: la **ventana de enlace se mide en horas de misión** (baja
+4 h cada 24 h · media 8 h cada 48 h · alta continua · transferencia 12 h cada 96 h), de modo que una
+ventana finita permanezca abierta al menos 15 s reales a ×1, y dos pruebas lo verifican: viabilidad
+por escenario y dificultad, y ventana mínima por órbita.
+
+**Decisiones de costo compuesto (§6.4, nuevo).** S90: toda acción sustantiva es **durativa** —
+declara una duración en horas de misión, el reloj corre durante ella a la velocidad elegida y no se
+puede pausar sin cancelarla, y los efectos se resuelven al final, con el mundo habiendo evolucionado
+mientras tanto. Una acción fallida también cobra su tiempo. S91: **transmitir tarda** en proporción
+al volumen y al ancho de banda; si la ventana se cierra a mitad del envío, lo enviado se conserva y
+el resto queda a bordo sujeto a la capacidad de memoria (C-1), que puede perderlo. S92: el rol es
+**destreza, no permiso** — el ingeniero repara en 2 h sin piezas; otro rol tarda 4 h y consume un
+repuesto; sin rol adecuado ni repuesto sólo queda **canibalizar**, que repara al instante, baja 15–25
+de fiabilidad al donante y agenda la avería a 3–6 días o 5 eventos (V-10). Sin dados en las manos del
+jugador: el azar queda en las fallas de la nave, con semilla explícita (C-4).
 
 ## Contracts
 
@@ -182,6 +208,28 @@ que cada clave exista en los dos idiomas.
 | `storage/leaderboard` | `add(entry)`, `list(scenarioId, difficulty)` |
 | `storage/prefs` | `get()`, `set(patch)` (idioma, binds, accesibilidad) |
 
+**C-10. Tres ritmos de tiempo.** El reloj de misión tiene tres regímenes y la UI no los
+improvisa: (a) *lectura* — tutorial, glosario, ajustes e informe **pausan** el reloj; (b) *decisión*
+— radial de acción, respuesta a evento y votación **corren** el reloj a ritmo de decisión (×1 fijo,
+ignorando la velocidad elegida), porque la presión de decidir es el corazón del proyecto; (c)
+*movimiento y espera* — corren a la velocidad elegida. Al abrirse una ventana de enlace el reloj
+baja solo a ×1, porque ése es el momento en que la decisión importa. Motivo: con 15 s por día y
+ventanas de 10–60 minutos de misión, una ventana duraba **0,10–0,62 s reales** — inusable — y a ×8
+un solo cuadro de render avanzaba 12,8 minutos de misión, más que la ventana entera. Pausar todo al
+decidir eliminaría la tensión; no pausar nada la hacía injugable. Tres ritmos resuelven las dos
+cosas a la vez.
+
+**C-11. Decisiones de costo compuesto.** Ninguna acción sustantiva se resuelve en el mismo instante
+en que se elige: declara una duración y el mundo sigue viviendo durante ella. Esa demora **es** la
+mecánica — el soporte vital se degrada mientras transmitís, la ventana puede cerrarse a mitad de la
+transmisión, y el intento fallido cobra igual su tiempo. La habilidad del rol se expresa en **tiempo
+y piezas**, nunca en probabilidad de éxito: el jugador tiene que poder planificar y equivocarse por
+su decisión, no por una tirada. El azar vive en la nave que falla mientras esperás, con semilla
+explícita (C-4). Tres guardas lo sostienen: una acción en curso no se pausa sin cancelarse; una
+ventana puede cerrarse a mitad de una transmisión y lo que sobra se pierde según C-1; y las
+duraciones de acción deben ser del mismo orden de magnitud que las ventanas de enlace y que el tiempo
+hasta la falla, o el dilema es decorativo.
+
 ## Tasks
 
 | ID | Requisitos | Ruta | Estado |
@@ -210,6 +258,15 @@ que cada clave exista en los dos idiomas.
 | T22 | S69/T-4: comentarios en inglés en `js/storage` + `js/i18n` | worker | hecho |
 | T23 | S69/T-4: comentarios en inglés en `tools` + `css` | worker | hecho |
 | T24 | DM-3/S15: la spec deja de contar grupos y cita la enumeración del requisito; la trazabilidad documenta el mapeo familia → subsistema en las dos ediciones | parent | hecho |
+| T25 | C-10, S84, S87–S89: contrato del modelo de tiempo en este documento y en las dos ediciones de la trazabilidad | parent | hecho |
+| T26 | S87–S89: `js/core/time.js` (día de 90 s), `js/core/game.js` (costos de acción, capas del reloj, ritmo de decisión), `js/core/comms.js` + `data/orbits.json` (ventanas en horas), con las guardas nuevas en rojo primero | parent | hecho |
+| T27 | S87, S89: capa de lectura conectada (diálogos y llamadas del tutorial congelan el reloj) y HUD del enlace en horas de misión. El costo de tiempo en el radial de objetos queda para T29, cuando las acciones del mundo cobren su tiempo | parent | hecho |
+| T28 | S84, S87–S89: ajuste fino de los números jugando y actualización de la fila de evidencia en la trazabilidad | parent | pendiente |
+| T29 | S90, C-11: acciones durativas en el núcleo — el tiempo se cobra antes de resolver, el mundo evoluciona durante la acción, el intento fallido paga y cada acción declara sus horas | parent | hecho |
+| T32 | S88, S90: las acciones de `world/objects` cobran tiempo por el mismo camino, con su duración en `data/objects.json`, y el costo se ve en el radial y en el dock | parent | hecho |
+| T30 | S91, C-11: transmisión parcial — duración según volumen y ancho de banda, corte por cierre de ventana y pérdida sujeta a C-1 | parent | hecho |
+| T31 | S92, C-11: rol como destreza — ingeniero 2 h sin piezas, otro rol 4 h con repuesto, sin repuesto sólo canibalización; sin dados | parent | hecho |
+| T33 | S92: la misma destreza en las acciones de `world/objects` (hoy cobran la tarifa sin rol) y la posibilidad de reponer piezas | parent | pendiente |
 
 ## Log
 
@@ -407,3 +464,43 @@ que cada clave exista en los dos idiomas.
   llevan la fila «DM-3 · mapeo». No se tocó ninguna otra fila. De paso se corrigieron los estados
   de T16–T23, que habían quedado en «pendiente» por un reemplazo que no se aplicó: el trabajo
   estaba hecho y revisado (L15 y los ocho linajes), y la tabla mentía.
+
+- **L17 (modelo de tiempo: tres ritmos).** El humano reportó que «los días pasan demasiado rápido y a
+  veces no hay días suficientes para cumplir las misiones», y eligió atacar el modelo de tiempo
+  primero. Diagnóstico medido, no supuesto: los datos sólo cuentan si se **transmiten**
+  (`objectives.js`), transmitir exige estar dentro de la ventana, y con 15 s por día una ventana de
+  10–60 minutos de misión dura **0,10–0,62 s reales**; a ×8 un cuadro de render avanza 12,8 min de
+  misión, más que la ventana entera, así que podía abrirse y cerrarse entre dos repintados. Encima,
+  **ninguna acción costaba tiempo de misión** y **nada pausaba el reloj**: leer el tutorial o votar
+  consumía días.
+  Decisión del humano: 90 s por día a ×1, y **conservar la filosofía de decisiones bajo presión**
+  («la idea original del proyecto debería seguir presente»), con la objeción correcta de que pausar
+  todo en cada decisión mataría la tensión.
+  Diseño acordado (C-10): tres ritmos — lectura pausa, decisión corre a ×1 fijo, movimiento y espera
+  a la velocidad elegida — más descenso automático a ×1 al abrirse una ventana, y costo en horas de
+  misión para toda acción sustantiva. Con 90 s por día, una ventana de 4 h queda abierta 15 s reales,
+  que es tiempo de decidir y no de dudar.
+  También se quitó de la cabecera de la trazabilidad la cifra «150 requisitos»: el documento original
+  enumera **105** identificadores y la hoja tiene **82 filas** (varias agrupan dos). Era el tercer
+  número publicado sin contar; la cabecera ya no publica ninguno.
+  Rebanadas: T25 contrato (esta entrada), T26 núcleo con las dos pruebas nuevas en rojo primero, T27
+  UI, T28 ajuste jugando.
+
+- **L18 (decisiones de costo compuesto).** El humano propuso que el dominó sea general: reparar el
+  soporte vital cuesta tiempo y durante ese tiempo el sistema sigue degradándose; transmitir tarda y
+  la ventana puede cerrarse a mitad, y lo no enviado se pierde por memoria limitada; y el rol
+  («científico, ingeniero…») debería dar más posibilidades de reparar sin consumir pieza.
+  Verificado contra el código: el dominó ya tiene columna vertebral (la degradación se propaga por
+  `systems.effects()`, el soporte vital mata despacio por V-8/V-9, canibalizar ya es la opción
+  garantizada y dañina de V-10, y la memoria limitada de C-1 ya pierde lo que no entra). Lo que
+  faltaba: **toda acción se resuelve al instante y ninguna cuesta tiempo**, `doTransmit` manda de una
+  vez sin comparar con el tiempo que queda de ventana, y el rol es un **permiso** (`objects.js:180`),
+  no una destreza.
+  Discusión de diseño: el humano planteaba probabilidad de éxito; se acordó **tiempo y piezas, sin
+  dados** — con dados el jugador no decide, lo roba la tirada, y eso contradice la filosofía de
+  decisiones que el proyecto quiere transmitir. Azar sólo en las fallas de la nave, con semilla
+  (C-4). Corolario numérico que hace tangible el dilema con los números ya elegidos: con 90 s por
+  día, una hora de misión son 3,75 s reales, así que una reparación de 4 h cuesta 15 s y una ventana
+  de órbita baja está abierta exactamente 15 s — reparar te come la ventana.
+  Escrito: C-11 y S90–S92. Rebanadas nuevas: T29 acciones durativas, T30 transmisión parcial, T31 rol
+  como destreza, en ese orden después de T26.

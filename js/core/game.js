@@ -57,6 +57,35 @@
   'use strict';
 
   var SUBSTEP_DAYS = 0.25;
+
+  /**
+   * Mission hours each action costs (S88, C-11). No substantive action is free: time
+   * is the price of deciding, and the world keeps moving while an action happens.
+   * `finish` appears with 0 because closing the mission is not an in-world act.
+   */
+  var ACTION_HOURS = {
+    eat: 0.5,
+    drink: 0.25,
+    rest: 8,
+    // Floor only: an engineer spends this, anyone else pays REPAIR_EXTRA_HOURS more.
+    repair: 2,
+    service: 2,
+    cannibalize: 6,
+    clean: 1,
+    // Floor only: the real cost of a transmission comes from volume and bandwidth (S91),
+    // and `doTransmit` charges the rest on top of this.
+    transmit: 0.25,
+    toggle_instrument: 0.25,
+    event_option: 0.5,
+    propose: 0.5,
+    vote: 0.25,
+    finish: 0
+  };
+  var ACTION_TYPES = Object.keys(ACTION_HOURS);
+  // S92: skill changes time and parts, never the dice. An engineer repairs in the floor
+  // time without consuming anything; anyone else needs a spare part and two more hours.
+  var REPAIR_EXTRA_HOURS = 2;
+  var SPARES_ON_BOARD = 3;
   var VOTE_MS = 30000;
   var FOOD_FRESHNESS_DEFAULT = 92;
 
@@ -218,6 +247,8 @@
       vote: null,
       // Temporary efficiency penalty after a disagreement (S-5).
       penalty: null,
+      // Spare parts on board (S92): the engineer does not need them, anyone else does.
+      spares: SPARES_ON_BOARD,
       votes: { total: 0, agreed: 0 },
       stats: {
         repairs: 0,
@@ -344,7 +375,7 @@
    * Advances the simulation with real milliseconds.
    * @returns {{advancedDays:number, pendingEvents:number, ended:boolean}}
    */
-  function tick(game, realMs) {
+  function tick(game, realMs, layers) {
     if (game.status !== 'travel') return { advancedDays: 0, pendingEvents: 0, ended: true };
 
     if (game.vote) {
@@ -358,12 +389,36 @@
       return { advancedDays: 0, pendingEvents: game.pendingEvents.length, ended: false };
     }
 
+    // S87: reading a dialog or a tutorial callout freezes the clock; a vote is a
+    // decision surface, so the clock keeps running but pinned to ×1.
+    time.setLayers(game.clock, {
+      reading: !!(layers && layers.reading),
+      decision: !!game.vote
+    });
+    var before = time.days(game.clock);
     var step = time.advance(game.clock, realMs);
     // The clock is advanced substep by substep: each substep has to see its own
     // mission hour, and if a pending event breaks the loop no excess simulated
     // time is left over and the clock is not left ahead (R3-TICK-PENDING).
     game.clock.hours -= step.deltaHours;
-    var remaining = step.deltaDays;
+    runSimulation(game, step.deltaDays);
+    var simulated = time.days(game.clock) - before;
+    settle(game);
+    return {
+      advancedDays: round1(Math.max(0, simulated) * 100) / 100,
+      pendingEvents: game.pendingEvents.length,
+      ended: game.status !== 'travel'
+    };
+  }
+
+  /**
+   * Runs the simulation forward by `days`, in substeps, stopping on a status change or
+   * on a pending event. Shared by `tick` and by the time an action costs (S88), so an
+   * action and the passage of time cannot disagree about the world.
+   * @returns {number} days actually simulated
+   */
+  function runSimulation(game, days) {
+    var remaining = days;
     while (remaining > 0) {
       var slice = Math.min(SUBSTEP_DAYS, remaining);
       game.clock.hours += slice * time.HOURS_PER_DAY;
@@ -373,16 +428,15 @@
       // A pending event stops the clock on the spot.
       if (game.pendingEvents.length > 0) break;
     }
+    return days - Math.max(0, remaining);
+  }
 
+  /** Post-step bookkeeping shared by every path that moves the clock. */
+  function settle(game) {
     recomputeResources(game);
     game.objective = refreshObjective(game);
     game.rngState = game.rng.state();
     checkEnd(game);
-    return {
-      advancedDays: round1((step.deltaDays - Math.max(0, remaining)) * 100) / 100,
-      pendingEvents: game.pendingEvents.length,
-      ended: game.status !== 'travel'
-    };
   }
 
   /** A simulation step of at most 0.25 days. */
@@ -660,6 +714,11 @@
     });
 
     actions.push({ type: 'finish', labelKey: 'action.finish', estimateKey: 'action.finish.estimate' });
+    // Every action carries its price in mission hours (S88), so the UI can show what a
+    // decision costs instead of discovering it afterwards.
+    actions.forEach(function (action) {
+      action.hours = isFinite(ACTION_HOURS[action.type]) ? ACTION_HOURS[action.type] : 0;
+    });
     return actions;
   }
 
@@ -671,6 +730,43 @@
     var input = action || {};
     if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
 
+    // S90/C-11: the action occupies time BEFORE it resolves, so the world lives while
+    // the crew acts — life support keeps degrading during a repair — and a failed
+    // attempt still pays, because the delay is the mechanic.
+    chargeActionTime(game, input.type);
+    if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+
+    var result = dispatchAction(game, input);
+    settle(game);
+    return result;
+  }
+
+  /**
+   * Charges an action's mission time (S88, C-11) and lets the world live through it:
+   * the clock runs, systems wear, needs grow and a consequence can come due while the
+   * crew acts. A failed attempt still pays, so trying has a price.
+   */
+  function chargeActionTime(game, type) {
+    return chargeMissionHours(game, ACTION_HOURS[type]);
+  }
+
+  /**
+   * Charges an arbitrary amount of mission time by the same path an action uses
+   * (S88, S90, C-11). `world/objects` calls this so an object action and a dock action
+   * cannot disagree about what an hour of mission costs: the clock runs, the world
+   * evolves and only then does state settle. A missing or non-positive amount is free.
+   * @returns {number} hours actually charged
+   */
+  function chargeMissionHours(game, hours) {
+    var amount = Number(hours);
+    if (!isFinite(amount) || amount <= 0) return 0;
+    if (game.status !== 'travel') return 0;
+    runSimulation(game, amount / time.HOURS_PER_DAY);
+    settle(game);
+    return amount;
+  }
+
+  function dispatchAction(game, input) {
     switch (input.type) {
       case 'eat':
         return doEat(game, input);
@@ -778,6 +874,21 @@
     var system = game.systems[input.systemId];
     if (!system) return { ok: false, codes: [{ code: 'msg.unknown_system' }] };
     var actor = crew.member(game.crew, input.memberId);
+    var skilled = Boolean(actor && actor.alive && actor.role === 'engineer');
+    // S92: without the right skill the repair needs a spare part and two more hours. No
+    // dice: either you have the part or you do not, and cannibalising is the way out.
+    if (!skilled) {
+      if (!(game.spares > 0)) {
+        return {
+          ok: false,
+          codes: [{ code: 'msg.no_spare', params: { system: 'sys.' + input.systemId + '.name' } }],
+          severity: 'warn'
+        };
+      }
+      game.spares -= 1;
+      chargeMissionHours(game, REPAIR_EXTRA_HOURS);
+      if (game.status !== 'travel') return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+    }
     var bonus = actor && actor.alive ? crew.roleModifier(actor.role, 'repair') : 1;
     var points = systems.repair(game.systems, input.systemId, 28 * bonus * penaltyFactor(game));
     game.stats.repairs += 1;
@@ -857,31 +968,52 @@
     if (!state.open) {
       return {
         ok: false,
-        codes: [{ code: 'msg.no_window', params: { minutes: state.nextOpenInMinutes }, severity: 'warn' }],
+        codes: [{ code: 'msg.no_window', params: { hours: state.nextOpenInHours }, severity: 'warn' }],
         severity: 'warn'
       };
     }
-    var capacity = comms.windowCapacity({
-      orbit: game.design.orbit || {},
-      hours: game.clock.hours,
-      antennaHealth: game.systems.comms.health,
-      commsHealth: look.commsQuality * 100
-    });
+    var pending = game.datastore.total;
+    if (!(pending > 0)) {
+      return { ok: false, codes: [{ code: 'msg.no_data' }], severity: 'warn' };
+    }
+
+    // S91: the transfer takes mission time proportional to volume and bandwidth, and the
+    // window can close in the middle. Whatever got through is kept; the rest stays on
+    // board, where the memory cap (C-1) may lose it.
+    var perHour = Math.max(0.1, state.bandwidth * 12);
+    var neededHours = pending / perHour;
+    var windowHoursLeft = Math.max(0, state.hoursLeftInWindow);
+    var fraction = Math.min(1, windowHoursLeft / neededHours);
+    // The floor hour was already charged by `applyAction` before dispatching.
+    var extra = Math.max(0, neededHours - (ACTION_HOURS.transmit || 0));
+    if (extra > 0) {
+      chargeMissionHours(game, extra);
+      if (game.status !== 'travel') {
+        return { ok: false, codes: [{ code: 'msg.mission_over' }], severity: 'warn' };
+      }
+    }
+
+    var capacity = Math.round(pending * fraction * 10) / 10;
     var priority = input.priority && input.priority.length ? input.priority : datastore.defaultPriority(game.datastore);
     var result = datastore.transmit(game.datastore, priority, capacity);
     game.stats.transmissions += 1;
     game.stats.dataTransmitted = round1(game.stats.dataTransmitted + result.total);
     recomputeResources(game);
     game.objective = refreshObjective(game);
-    return {
-      ok: true,
-      codes: [{
-        code: 'msg.transmitted',
-        params: { amount: result.total, remaining: result.remaining, capacity: capacity }
-      }],
-      severity: 'info',
-      detail: result
-    };
+
+    var codes = [{
+      code: 'msg.transmitted',
+      params: { amount: result.total, remaining: result.remaining, capacity: capacity },
+      severity: 'info'
+    }];
+    if (fraction < 1) {
+      codes.push({
+        code: 'msg.transmitted_partial',
+        params: { remaining: result.remaining, window: Math.round(windowHoursLeft * 10) / 10 },
+        severity: 'warn'
+      });
+    }
+    return { ok: true, codes: codes, severity: fraction < 1 ? 'warn' : 'info', detail: result };
   }
 
   function doToggleInstrument(game, input) {
@@ -1089,6 +1221,7 @@
       flags: game.flags,
       vote: game.vote,
       penalty: game.penalty || null,
+      spares: game.spares,
       votes: game.votes,
       stats: game.stats,
       journal: game.journal,
@@ -1107,6 +1240,9 @@
     var state = JSON.parse(JSON.stringify(saved));
     var generator = rngModule.createRng(state.rngState === undefined ? state.seed : state.rngState);
     var game = Object.assign({}, state);
+    // A save written before S92 carries no spares: without this default the crew could
+    // never repair again, and the failure would look like a game rule, not a migration.
+    if (!isFinite(game.spares)) game.spares = SPARES_ON_BOARD;
     game.rng = generator;
     game.difficulty = events.profileFor(state.difficultyId);
     game.engine = events.createEngine(game.difficulty);
@@ -1142,11 +1278,14 @@
 
   return {
     COLLECTIVE_DECISIONS: COLLECTIVE_DECISIONS,
+    ACTION_HOURS: ACTION_HOURS,
+    ACTION_TYPES: ACTION_TYPES,
     createGame: createGame,
     restoreGame: restoreGame,
     tick: tick,
     getActions: getActions,
     applyAction: applyAction,
+    chargeMissionHours: chargeMissionHours,
     getState: getState,
     finish: finish,
     resourcePanel: resourcePanel,

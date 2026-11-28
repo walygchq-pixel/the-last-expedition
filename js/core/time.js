@@ -1,9 +1,11 @@
 /*
- * Mission clock (V-17, S-1).
+ * Mission clock (C-10, S84, S87).
  *
- * One mission day lasts 15 real seconds at speed ×1 (S-1 allows 10–20 s) and it
- * can be accelerated ×2, ×4 and ×8. The clock does not know the DOM: `advance()`
- * receives real milliseconds and returns how far the mission advanced.
+ * One mission day lasts 90 real seconds at speed ×1 and can be accelerated ×2, ×4 and
+ * ×8. The clock has three layers (S87): reading pauses it, a decision runs it at a fixed
+ * ×1 because the pressure of choosing is the point, and movement or waiting use the
+ * chosen speed. The clock does not know the DOM: `advance()` receives real milliseconds
+ * and returns how far the mission advanced.
  */
 (function (global, factory) {
   'use strict';
@@ -17,7 +19,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var DAY_MS = 15000;
+  var DAY_MS = 90000;
   var SPEEDS = [1, 2, 4, 8];
   var HOURS_PER_DAY = 24;
 
@@ -30,8 +32,33 @@
       paused: false,
       // Fraction of the day the ship spends in shadow (depends on the orbit).
       eclipseFraction: isFinite(opts.eclipseFraction) ? opts.eclipseFraction : 0.35,
+      // Layers (S87): reading pauses, decision pins the speed to ×1.
+      layers: { reading: false, decision: false },
       elapsedRealMs: 0
     };
+  }
+
+  /**
+   * Sets the clock layers. `reading` (tutorial, glossary, settings, report) freezes the
+   * clock: reading must never cost mission days. `decision` (action radial, event
+   * answer, vote) pins the speed to ×1 whatever the player selected, so the world keeps
+   * moving while they choose.
+   */
+  function setLayers(clock, layers) {
+    var next = layers || {};
+    clock.layers = clock.layers || { reading: false, decision: false };
+    if (next.reading !== undefined) clock.layers.reading = !!next.reading;
+    if (next.decision !== undefined) clock.layers.decision = !!next.decision;
+    return clock.layers;
+  }
+
+  /** Speed the clock actually runs at once pause and layers are applied. */
+  function effectiveSpeed(clock) {
+    if (clock.paused) return 0;
+    var layers = clock.layers || {};
+    if (layers.reading) return 0;
+    if (layers.decision) return 1;
+    return clock.speed;
   }
 
   /**
@@ -40,8 +67,9 @@
    */
   function advance(clock, realMs) {
     var ms = Number(realMs);
-    if (!isFinite(ms) || ms <= 0 || clock.paused) return { deltaDays: 0, deltaHours: 0 };
-    var scaled = ms * clock.speed;
+    var speed = effectiveSpeed(clock);
+    if (!isFinite(ms) || ms <= 0 || speed <= 0) return { deltaDays: 0, deltaHours: 0 };
+    var scaled = ms * speed;
     clock.elapsedRealMs += ms;
     var deltaHours = (scaled / DAY_MS) * HOURS_PER_DAY;
     clock.hours += deltaHours;
@@ -115,6 +143,8 @@
     HOURS_PER_DAY: HOURS_PER_DAY,
     createClock: createClock,
     advance: advance,
+    setLayers: setLayers,
+    effectiveSpeed: effectiveSpeed,
     setSpeed: setSpeed,
     cycleSpeed: cycleSpeed,
     pause: pause,

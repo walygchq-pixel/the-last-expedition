@@ -2,7 +2,7 @@
 
 # Requirements traceability
 
-Map between the original requirements sheet (§1–§14, 150 requirements) and this repository.
+Map between the original requirements sheet (§1–§14) and this repository.
 Every row says **where** it is implemented and **what** verified it. Tests run with
 `npm test`; the browser smoke run with `npm run smoke`.
 
@@ -164,7 +164,7 @@ manual measurement or inspection recorded in `odd/tasks/the-last-expedition.md`.
 
 | Requirement | What it asks for | Where | Evidence |
 | --- | --- | --- | --- |
-| I-1 | `en` and `es` with full parity | `data/locales/{en,es}.json` (1168 keys) | T (parity and forms) |
+| I-1 | `en` and `es` with full parity | `data/locales/{en,es}.json` | T (parity and forms) |
 | I-2 | Live language switch | `js/i18n` (`onChange`), `shell` (`rerender`) | T · H (language button verified by state) |
 | I-3, I-11 | Unique keys; content referenced by key | `data/**` | T coverage |
 | I-4 | Fails if a key is missing | `tests/i18n.test.js`, `tests/i18n-coverage.test.js` | **T** |
@@ -183,6 +183,23 @@ manual measurement or inspection recorded in `odd/tasks/the-last-expedition.md`.
 The twenty assumptions are implemented and documented one by one in the
 **"Design decisions"** section of [README.md](README.md), with the "Where" column
 naming the file that guarantees each one.
+
+## Approved contract changes, pending implementation
+
+<!-- section: approved-changes -->
+
+Approved by the author and written into the spec (`odd/tasks/the-last-expedition.md`, contract C-10 and
+requirements S87–S89), not implemented yet. They are listed here so nobody reads the rest of this
+sheet as if they were already met.
+
+| Change | What it changes | Status |
+| --- | --- | --- |
+| S87 | Three clock rates: reading pauses, decisions run at ×1 fixed, movement and waiting at the chosen speed; opening a link window drops the clock to ×1 | done |
+| S88 | Every substantive action costs mission hours; no substantive action may cost zero | done in `core/game`; `world/objects` actions arrive in T29 |
+| S89 | The link window is measured in mission hours and stays open at least 15 real seconds at ×1 | done |
+| S90 | Every substantive action is durative: the clock runs during it and the world evolves; it cannot be paused without cancelling | pending |
+| S91 | Transmitting takes time proportional to volume and bandwidth; if the window closes mid-transfer, what was sent is kept and the rest is subject to C-1 | pending |
+| S92 | Role is skill, not permission: engineer 2 h without parts, other role 4 h with a spare part, without either only cannibalisation; no dice | pending |
 
 ## What is not verified
 

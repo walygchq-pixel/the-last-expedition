@@ -43,6 +43,7 @@
   "action.diagnostic_terminal.scan.label": "Scan the systems",
   "action.drink": "Drink water",
   "action.drink.estimate": "Thirst −42 · life support wear",
+  "action.duration": "{hours} h",
   "action.eat": "Eat a meal",
   "action.eat.estimate": "Hunger −38 · morale +3",
   "action.electrical_panel.diagnose.estimate": "Power reliability +4 · data +1",
@@ -637,7 +638,7 @@
   "msg.no_food": "The pantry is empty",
   "msg.no_vote": "There is no open vote",
   "msg.no_water": "Life support cannot supply water right now",
-  "msg.no_window": "No transmission window is open; the next one opens in {minutes} minutes",
+  "msg.no_window": "No transmission window is open; the next one opens in {hours} h",
   "msg.repaired": "Repair done on {system}: {points} points restored",
   "msg.rested": "{member} rested and recovered",
   "msg.scheduled": "Consequence scheduled: {code}. It will trigger on its own",
@@ -656,6 +657,7 @@
   "msg.vote_registered": "Vote registered; waiting for the rest of the crew",
   "msg.vote_started": "Vote open: {decision} ({seconds} s)",
   "msg.world_give": "{sender} gave {item} to {receiver}",
+  "msg.world_mission_over": "The mission ended before the action could finish",
   "msg.world_object_used": "{object}: {action}",
   "msg.world_pickup": "{item} picked up",
   "notice.crew_death": "{member} has died on board",
@@ -1077,7 +1079,7 @@
   "travel.clock": "Day {day} · {time}",
   "travel.comms_capacity": "This window can send {amount}",
   "travel.comms_closed": "Link closed",
-  "travel.comms_next": "Next window in {minutes} min",
+  "travel.comms_next": "Next window in {hours} h",
   "travel.comms_open": "Link open",
   "travel.confirm_exit": "Leave the mission and go back to the title? You can save it first.",
   "travel.controls": "Mission",
@@ -1178,5 +1180,8 @@
   "unit.wh": "Wh",
   "warn.budget_tight": "Only {left} M€ left: one repair or manoeuvre can break the budget",
   "warn.no_instruments": "No instruments on board: the mission will collect no data",
-  "warn.power_tight": "Power margin of only {margin} W: an eclipse drains the batteries"
+  "warn.power_tight": "Power margin of only {margin} W: an eclipse drains the batteries",
+  "msg.no_data": "There is no data on board to transmit",
+  "msg.transmitted_partial": "The window closed during the transfer: {remaining} units stayed on board, the link had {window} h left",
+  "msg.no_spare": "There is no spare part on board: repair it by cannibalising another system or wait for an engineer"
 }

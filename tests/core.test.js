@@ -39,7 +39,8 @@ function fixedRng({ chance = false, int = [1, 1], float = [0, 0] } = {}) {
     int: () => (Array.isArray(int) ? int[1] : int),
     float: () => (Array.isArray(float) ? float[0] : float),
     pick: (list) => list[0],
-    next: () => 0.5
+    next: () => 0.5,
+    state: () => 0.5
   };
 }
 
@@ -224,9 +225,10 @@ test('C-2/S-9: las ventanas de enlace dependen de la órbita y de la antena', ()
   const low = catalog.findOrbit('low');
   const open = comms.windowState({ orbit: low, hours: 0, antennaHealth: 100, commsHealth: 100 });
   assert.equal(open.open, true);
-  const closed = comms.windowState({ orbit: low, hours: 0.5, antennaHealth: 100, commsHealth: 100 });
+  const closed = comms.windowState({ orbit: low, hours: 5, antennaHealth: 100, commsHealth: 100 });
   assert.equal(closed.open, false);
-  assert.ok(closed.nextOpenInMinutes > 0);
+  assert.ok(closed.nextOpenInHours > 0, 'fuera de la ventana hay que saber cuándo vuelve a abrirse');
+  assert.equal(closed.windowHours, 4, 'la ventana baja dura 4 h de misión (S89)');
   const degraded = comms.windowState({ orbit: low, hours: 0, antennaHealth: 50, commsHealth: 100 });
   assert.ok(degraded.bandwidth < open.bandwidth, 'una antena degradada da menos ancho de banda');
 
@@ -430,7 +432,12 @@ test('S-5/RG-11: sin acuerdo se aplica la opción por defecto con penalización'
   assert.equal(state.votes.agreed, 0, 'hubo desacuerdo');
   const penalty = state.log.entries.filter((entry) => entry.code === 'cons.vote_default');
   assert.equal(penalty.length, 1, 'el desacuerdo deja una consecuencia de eficiencia reducida');
-  assert.equal(penalty[0].dueDay - penalty[0].createdDay, 2, 'la penalización dura 2 días (S-5)');
+  // La votación cuesta tiempo (S88), así que se crea a fracción de día: la duración es 2
+  // días con tolerancia de coma flotante, no un entero exacto.
+  assert.ok(
+    Math.abs(penalty[0].dueDay - penalty[0].createdDay - 2) < 1e-9,
+    'la penalización dura 2 días (S-5)'
+  );
 });
 
 test('S-6: en modo individual la votación se resuelve sola', () => {
@@ -546,7 +553,10 @@ test('S-5/R3-VOTE-PENALTY: el desacuerdo reduce la eficiencia 2 días y se recup
   game.applyAction(voted, { type: 'propose', decisionId: 'ration' });
   game.applyAction(voted, { type: 'vote', memberId: 'p1', optionId: 'full' });
   game.applyAction(voted, { type: 'vote', memberId: 'p2', optionId: 'half' });
-  assert.deepEqual(voted.penalty, { factor: 0.1, daysLeft: 2 });
+  // Votar cuesta tiempo (S88), así que la penalización empieza a correr al votar: se
+  // exige que arranque entera, no que siga intacta.
+  assert.equal(voted.penalty.factor, 0.1);
+  assert.ok(voted.penalty.daysLeft > 1.9 && voted.penalty.daysLeft <= 2, 'la penalización arranca en 2 días');
 
   // 3. Se consume con el reloj y no queda pegada para siempre.
   let guard = 0;
@@ -632,4 +642,235 @@ test('R3-TICK-PENDING: el primer evento pendiente corta el reloj en ese subpaso'
   assert.equal(state.pendingEvents.length, 1, 'el evento queda esperando respuesta');
   assert.ok(result.advancedDays <= 0.3, 'no se simula más allá del subpaso con evento: ' + result.advancedDays);
   assert.ok(state.clock.hours <= 6.5, 'el reloj no se adelanta a la simulación: ' + state.clock.hours);
+});
+
+test('S87: con una capa de lectura abierta el reloj no avanza, y sin ella sí', () => {
+  const build = () => {
+    const mission = validDesign();
+    return game.createGame({
+      mode: 'campaign',
+      scenario: catalog.findScenario(mission.scenarioId),
+      difficulty: design.profileOf(mission),
+      design: design.toGameDesign(mission),
+      players: [{ id: 'p1', role: 'engineer' }],
+      seed: 'lectura',
+      catalogs: { events: [], food: catalog.foodItems() },
+      evaluateObjective: objectives.runtime
+    });
+  };
+
+  const leyendo = build();
+  const conCapa = game.tick(leyendo, 5000, { reading: true });
+  assert.equal(conCapa.advancedDays, 0, 'leer el tutorial o el glosario no puede costar días de misión');
+
+  const jugando = build();
+  const sinCapa = game.tick(jugando, 5000);
+  assert.ok(sinCapa.advancedDays > 0, 'sin capa de lectura el reloj corre con la velocidad elegida');
+});
+
+test('S90: la acción cobra su tiempo antes de resolver, y el mundo vive durante ella', () => {
+  const mission = validDesign();
+  const build = () =>
+    game.createGame({
+      mode: 'campaign',
+      scenario: catalog.findScenario(mission.scenarioId),
+      difficulty: design.profileOf(mission),
+      design: design.toGameDesign(mission),
+      players: [{ id: 'p1', role: 'engineer' }],
+      seed: 'durativa',
+      catalogs: { events: [], food: catalog.foodItems() },
+      evaluateObjective: objectives.runtime
+    });
+
+  const state = build();
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  const horasAntes = state.clock.hours;
+  const hambreAntes = state.crew.members[0].hunger;
+  const resultado = game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+
+  assert.equal(resultado.ok, true);
+  assert.equal(
+    Math.round((state.clock.hours - horasAntes) * 100) / 100,
+    2,
+    'un ingeniero repara en 2 h de misión (S88, S92)'
+  );
+  assert.ok(
+    state.clock.hours > horasAntes,
+    'el reloj tiene que correr durante la acción, no después'
+  );
+  assert.ok(
+    state.crew.members[0].hunger > hambreAntes,
+    'la tripulación siente el paso del tiempo mientras repara (S90)'
+  );
+});
+
+test('S90: un intento fallido también paga su tiempo', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'fallo',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+
+  // Órbita media: la ventana dura 8 h de cada 48, así que en la hora 12 está cerrada.
+  state.clock.hours = 12;
+  const horasAntes = state.clock.hours;
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  assert.equal(resultado.ok, false, 'no se transmite fuera de la ventana');
+  assert.equal(
+    Math.round((state.clock.hours - horasAntes) * 100) / 100,
+    0.25,
+    'el intento fallido cuesta el piso igual: la demora es la mecánica (C-11)'
+  );
+});
+
+test('S91: si el volumen no entra en la ventana, el envío se corta y el resto queda a bordo', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'corte',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  datastore.produce(state.datastore, 'radar', 40);
+  // Órbita media: la ventana dura 8 h de cada 48, así que a las 7,5 h queda media hora.
+  state.clock.hours = 7.5;
+  const horasAntes = state.clock.hours;
+
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  const codigos = resultado.codes.map((item) => item.code);
+
+  assert.equal(resultado.ok, true);
+  assert.ok(codigos.includes('msg.transmitted_partial'), 'el juego avisa que la ventana cortó el envío');
+  assert.ok(state.datastore.transmitted > 0, 'algo salió');
+  assert.ok(state.datastore.total > 0, 'lo que no entró en la ventana queda a bordo');
+  assert.ok(state.clock.hours > horasAntes, 'transmitir consume tiempo de misión, no sale gratis');
+});
+
+test('S91: si el volumen entra en la ventana, sale completo y sin aviso', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'completo',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  datastore.produce(state.datastore, 'radar', 5);
+  state.clock.hours = 0;
+
+  const resultado = game.applyAction(state, { type: 'transmit' });
+  const codigos = resultado.codes.map((item) => item.code);
+
+  assert.equal(resultado.ok, true);
+  assert.ok(!codigos.includes('msg.transmitted_partial'), 'entra completo, no hay corte que avisar');
+  assert.ok(
+    state.datastore.transmitted >= 5,
+    'salió todo lo que había al empezar; lo que quede a bordo se produjo durante el envío (S90)'
+  );
+});
+
+test('S92: el ingeniero repara en 2 h sin gastar piezas', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'engineer' }],
+    seed: 'destreza-ingeniero',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  const horasAntes = state.clock.hours;
+  const piezasAntes = state.spares;
+  const resultado = game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+
+  assert.equal(resultado.ok, true);
+  assert.equal(Math.round((state.clock.hours - horasAntes) * 100) / 100, 2, 'la destreza ahorra tiempo');
+  assert.equal(state.spares, piezasAntes, 'el ingeniero no consume piezas');
+});
+
+test('S92: otro rol repara con repuesto y le cuesta 4 h', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'scientist' }],
+    seed: 'destreza-cientifico',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  const horasAntes = state.clock.hours;
+  const piezasAntes = state.spares;
+  const resultado = game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+
+  assert.equal(resultado.ok, true);
+  assert.equal(Math.round((state.clock.hours - horasAntes) * 100) / 100, 4, 'sin destreza cuesta el doble');
+  assert.equal(state.spares, piezasAntes - 1, 'la reparación consume una pieza');
+});
+
+test('S92: sin repuesto y sin destreza no se repara, y el intento cuesta el piso', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'scientist' }],
+    seed: 'destreza-sin-piezas',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  state.spares = 0;
+  const horasAntes = state.clock.hours;
+  const saludAntes = state.systems.comms.health;
+  const resultado = game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+
+  assert.equal(resultado.ok, false);
+  assert.equal(resultado.codes[0].code, 'msg.no_spare');
+  assert.equal(state.systems.comms.health, saludAntes, 'no se repara nada sin pieza ni destreza');
+  assert.equal(Math.round((state.clock.hours - horasAntes) * 100) / 100, 2, 'el intento paga el piso (C-11)');
+});
+
+test('C-5: las piezas de repuesto sobreviven a guardar y restaurar', () => {
+  const mission = validDesign();
+  const state = game.createGame({
+    mode: 'campaign',
+    scenario: catalog.findScenario(mission.scenarioId),
+    difficulty: design.profileOf(mission),
+    design: design.toGameDesign(mission),
+    players: [{ id: 'p1', role: 'scientist' }],
+    seed: 'piezas-guardado',
+    catalogs: { events: [], food: catalog.foodItems() },
+    evaluateObjective: objectives.runtime
+  });
+  systems.degrade(state.systems, 'comms', 40, 'test');
+  game.applyAction(state, { type: 'repair', systemId: 'comms', memberId: 'p1' });
+  const guardadas = state.spares;
+
+  const restaurada = game.restoreGame(game.getState(state), {
+    events: catalog.events(),
+    food: catalog.foodItems(),
+    evaluateObjective: objectives.runtime
+  });
+  assert.equal(restaurada.spares, guardadas, 'gastar una pieza no puede deshacerse al cargar');
+  assert.ok(guardadas < 3, 'la prueba tiene que haber gastado al menos una');
 });

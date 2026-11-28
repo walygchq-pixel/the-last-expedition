@@ -400,6 +400,15 @@
           return t(action.estimateKey, action.params);
         });
       }
+      // S88: what the decision costs in mission time, before taking it.
+      if (action.hours > 0) {
+        button.appendChild(
+          ctx.el('span', {
+            class: 'estimate',
+            text: t('action.duration', { hours: tr.formatNumber(action.hours) })
+          })
+        );
+      }
       return button;
     }
 
@@ -675,7 +684,7 @@
           class: 'tape-sub num',
           text: stateWindow.open
             ? t('travel.comms_capacity', { amount: tr.formatUnit(capacity, 'unit.kb') })
-            : t('travel.comms_next', { minutes: tr.formatNumber(stateWindow.nextOpenInMinutes || 0) })
+            : t('travel.comms_next', { hours: tr.formatNumber(stateWindow.nextOpenInHours || 0) })
         })
       );
 
@@ -743,7 +752,7 @@
       });
       if (!stateWindow.open) {
         ctx.tooltip(transmit, function () {
-          return t('travel.comms_next', { minutes: tr.formatNumber(stateWindow.nextOpenInMinutes || 0) });
+          return t('travel.comms_next', { hours: tr.formatNumber(stateWindow.nextOpenInHours || 0) });
         });
       }
       details.appendChild(transmit);
@@ -1355,6 +1364,10 @@
           ctx.el('b', { text: t(action.labelKey) }),
           action.estimateKey
             ? ctx.el('span', { class: 'estimate', text: t(action.estimateKey) })
+            : null,
+          // S88: the price of the action in mission hours, shown where it is chosen.
+          action.hours > 0
+            ? ctx.el('span', { class: 'estimate', text: t('action.duration', { hours: tr.formatNumber(action.hours) }) })
             : null
         ]);
         list.appendChild(button);
@@ -1863,7 +1876,10 @@
         runtime.interaction ? freezeActor(controls, runtime.interaction.playerId) : controls,
         delta / 1000
       );
-      var result = gameModule.tick(game, delta);
+      // S87: while a dialog or a tutorial callout is on screen, reading must not cost
+      // mission days, so the clock is frozen for the whole frame.
+      var reading = (state.readingDepth || 0) > 0 || state.tutorialReading === true;
+      var result = gameModule.tick(game, delta, { reading: reading });
 
       if (game.status === 'report') {
         stop();

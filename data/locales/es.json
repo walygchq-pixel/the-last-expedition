@@ -43,6 +43,7 @@
   "action.diagnostic_terminal.scan.label": "Escanear los sistemas",
   "action.drink": "Beber agua",
   "action.drink.estimate": "Sed −42 · desgaste del soporte vital",
+  "action.duration": "{hours} h",
   "action.eat": "Comer una ración",
   "action.eat.estimate": "Hambre −38 · moral +3",
   "action.electrical_panel.diagnose.estimate": "Fiabilidad eléctrica +4 · datos +1",
@@ -637,7 +638,7 @@
   "msg.no_food": "La despensa está vacía",
   "msg.no_vote": "No hay ninguna votación abierta",
   "msg.no_water": "El soporte vital no puede suministrar agua en este momento",
-  "msg.no_window": "No hay ventana de transmisión abierta; la próxima se abre en {minutes} minutos",
+  "msg.no_window": "No hay ventana de transmisión abierta; la próxima se abre en {hours} h",
   "msg.repaired": "Reparación de {system}: {points} puntos recuperados",
   "msg.rested": "{member} ha descansado y se ha recuperado",
   "msg.scheduled": "Consecuencia programada: {code}. Se activará por sí sola",
@@ -656,6 +657,7 @@
   "msg.vote_registered": "Voto registrado; se espera al resto de la tripulación",
   "msg.vote_started": "Votación abierta: {decision} ({seconds} s)",
   "msg.world_give": "{sender} le dio {item} a {receiver}",
+  "msg.world_mission_over": "La misión terminó antes de que la acción pudiera completarse",
   "msg.world_object_used": "{object}: {action}",
   "msg.world_pickup": "{item} recogido",
   "notice.crew_death": "{member} ha muerto a bordo",
@@ -1077,7 +1079,7 @@
   "travel.clock": "Día {day} · {time}",
   "travel.comms_capacity": "Esta ventana puede enviar {amount}",
   "travel.comms_closed": "Enlace cerrado",
-  "travel.comms_next": "Próxima ventana en {minutes} min",
+  "travel.comms_next": "Próxima ventana en {hours} h",
   "travel.comms_open": "Enlace abierto",
   "travel.confirm_exit": "¿Salir de la misión y volver al título? Puedes guardarla antes.",
   "travel.controls": "Misión",
@@ -1178,5 +1180,8 @@
   "unit.wh": "Wh",
   "warn.budget_tight": "Quedan solo {left} M€: una reparación o una maniobra pueden agotar el presupuesto",
   "warn.no_instruments": "No hay instrumentos a bordo: la misión no recogerá datos",
-  "warn.power_tight": "Margen de potencia de solo {margin} W: un eclipse vacía las baterías"
+  "warn.power_tight": "Margen de potencia de solo {margin} W: un eclipse vacía las baterías",
+  "msg.no_data": "No hay datos a bordo para transmitir",
+  "msg.transmitted_partial": "La ventana se cerró durante el envío: quedaron {remaining} unidades a bordo, al enlace le quedaban {window} h",
+  "msg.no_spare": "No hay piezas de repuesto a bordo: repará canibalizando otro sistema o esperá a un ingeniero"
 }

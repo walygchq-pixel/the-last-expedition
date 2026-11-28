@@ -6,18 +6,20 @@
  * declarative effects to the game through `core/effects`, which is the only
  * interpreter of consequences in the game.
  *
- * No text and no DOM from this module: it returns codes and keys (C-3).
+ * No text and no DOM from this module: it returns codes and keys (C-3). An action of an
+ * object costs mission time through `core/game`, the same path the dock actions use
+ * (C-7, S88), and it pays before its effects resolve (S90, C-11).
  */
 (function (global, factory) {
   'use strict';
   if (typeof module === 'object' && typeof module.exports === 'object') {
-    module.exports = factory(require('../core/effects.js'));
+    module.exports = factory(require('../core/effects.js'), require('../core/game.js'));
   } else {
     var GS = (global.GS = global.GS || {});
     GS.world = GS.world || {};
-    GS.world.objects = factory(GS.core.effects);
+    GS.world.objects = factory(GS.core.effects, GS.core.game);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (effects) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (effects, gameModule) {
   'use strict';
 
   // Maximum distance (in cells) at which an object can be used.
@@ -152,7 +154,8 @@
    * @param {string} objectId
    * @param {string} actionId
    * @param {string} playerId player who interacts
-   * @returns {{ok:boolean, codes:Array, estimate:(string|null), applied:Array}}
+   * @returns {{ok:boolean, codes:Array, estimate:(string|null), applied:Array,
+   *   hours:number}} `hours` are the mission hours the action charged (S88)
    */
   function interact(target, objectId, actionId, playerId) {
     var context = resolveContext(target);
@@ -192,6 +195,19 @@
       return fail('err.world_too_far', { object: object.nameKey });
     }
 
+    // S88/S90/C-11: the action occupies mission time BEFORE it resolves, so the ship
+    // keeps degrading and needs keep growing while the crew works. Validation already
+    // passed, so an accepted action pays even if what it does later fails; a rejected
+    // one above paid nothing.
+    var spent = gameModule.chargeMissionHours(game, action.hours);
+
+    // If the time the action costs ends the mission (the crew died, the ship became
+    // inoperable, the service life expired), the action never resolves: the ship did not
+    // survive long enough to finish it.
+    if (game && game.status && game.status !== 'travel') {
+      return { ok: false, codes: [{ code: 'msg.world_mission_over' }], severity: 'warn', hours: spent };
+    }
+
     var result = effects.applyEffects(game, action.effects || [], {
       rng: game.rng,
       day: currentDay(game),
@@ -211,7 +227,8 @@
       ok: true,
       codes: codes,
       estimate: action.estimateKey || null,
-      applied: result.applied || []
+      applied: result.applied || [],
+      hours: spent
     };
   }
 

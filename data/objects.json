@@ -15,6 +15,7 @@
           "id": "open",
           "labelKey": "action.fridge.open.label",
           "estimateKey": "action.fridge.open.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "food",
@@ -46,6 +47,7 @@
           "id": "service",
           "labelKey": "action.fridge.service.label",
           "estimateKey": "action.fridge.service.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -76,6 +78,7 @@
           "id": "stock",
           "labelKey": "action.pantry.stock.label",
           "estimateKey": "action.pantry.stock.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "stat",
@@ -110,6 +113,7 @@
           "id": "cook",
           "labelKey": "action.stove.cook.label",
           "estimateKey": "action.stove.cook.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -152,6 +156,7 @@
           "id": "empty",
           "labelKey": "action.waste_bins.empty.label",
           "estimateKey": "action.waste_bins.empty.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "food",
@@ -196,6 +201,7 @@
           "id": "prepare",
           "labelKey": "action.knives.prepare.label",
           "estimateKey": "action.knives.prepare.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -239,6 +245,7 @@
           "id": "wash",
           "labelKey": "action.sink.wash.label",
           "estimateKey": "action.sink.wash.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "crew",
@@ -275,6 +282,7 @@
           "id": "sanitize",
           "labelKey": "action.cutting_board.sanitize.label",
           "estimateKey": "action.cutting_board.sanitize.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "food",
@@ -308,6 +316,7 @@
           "id": "brew",
           "labelKey": "action.coffee_maker.brew.label",
           "estimateKey": "action.coffee_maker.brew.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "crew",
@@ -349,6 +358,7 @@
           "id": "open",
           "labelKey": "action.ration_crates.open.label",
           "estimateKey": "action.ration_crates.open.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "crew",
@@ -383,6 +393,7 @@
           "id": "refill",
           "labelKey": "action.water_tank.refill.label",
           "estimateKey": "action.water_tank.refill.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -419,6 +430,7 @@
           "id": "season",
           "labelKey": "action.spice_rack.season.label",
           "estimateKey": "action.spice_rack.season.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "crew",
@@ -448,6 +460,7 @@
           "id": "clean",
           "labelKey": "action.grease_trap.clean.label",
           "estimateKey": "action.grease_trap.clean.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -483,6 +496,7 @@
           "id": "prime",
           "labelKey": "action.water_pump.prime.label",
           "estimateKey": "action.water_pump.prime.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -507,6 +521,7 @@
           "id": "overhaul",
           "labelKey": "action.water_pump.overhaul.label",
           "estimateKey": "action.water_pump.overhaul.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -547,6 +562,7 @@
           "id": "reroute",
           "labelKey": "action.electrical_panel.reroute.label",
           "estimateKey": "action.electrical_panel.reroute.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -571,6 +587,7 @@
           "id": "diagnose",
           "labelKey": "action.electrical_panel.diagnose.label",
           "estimateKey": "action.electrical_panel.diagnose.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "system",
@@ -601,6 +618,7 @@
           "id": "use",
           "labelKey": "action.toolbox.use.label",
           "estimateKey": "action.toolbox.use.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -631,6 +649,7 @@
           "id": "install",
           "labelKey": "action.spare_parts.install.label",
           "estimateKey": "action.spare_parts.install.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -667,6 +686,7 @@
           "id": "patch",
           "labelKey": "action.conduits.patch.label",
           "estimateKey": "action.conduits.patch.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -712,6 +732,7 @@
           "id": "clean_filter",
           "labelKey": "action.air_scrubber.clean_filter.label",
           "estimateKey": "action.air_scrubber.clean_filter.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -741,6 +762,7 @@
           "id": "balance",
           "labelKey": "action.battery_bank.balance.label",
           "estimateKey": "action.battery_bank.balance.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -772,6 +794,7 @@
           "id": "swap",
           "labelKey": "action.fuel_cells.swap.label",
           "estimateKey": "action.fuel_cells.swap.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -806,6 +829,7 @@
           "id": "weld",
           "labelKey": "action.welding_bench.weld.label",
           "estimateKey": "action.welding_bench.weld.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -848,6 +872,7 @@
           "id": "bleed",
           "labelKey": "action.pressure_valve.bleed.label",
           "estimateKey": "action.pressure_valve.bleed.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "system",
@@ -882,6 +907,7 @@
           "id": "top_up",
           "labelKey": "action.coolant_loop.top_up.label",
           "estimateKey": "action.coolant_loop.top_up.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -917,6 +943,7 @@
           "id": "scan",
           "labelKey": "action.diagnostic_terminal.scan.label",
           "estimateKey": "action.diagnostic_terminal.scan.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "resource",
@@ -935,6 +962,7 @@
           "id": "calibrate",
           "labelKey": "action.diagnostic_terminal.calibrate.label",
           "estimateKey": "action.diagnostic_terminal.calibrate.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -965,6 +993,7 @@
           "id": "treat",
           "labelKey": "action.medkit.treat.label",
           "estimateKey": "action.medkit.treat.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "crew",
@@ -1000,6 +1029,7 @@
           "id": "rest",
           "labelKey": "action.stretcher.rest.label",
           "estimateKey": "action.stretcher.rest.estimate",
+          "hours": 8,
           "effects": [
             {
               "type": "crew",
@@ -1034,6 +1064,7 @@
           "id": "screen",
           "labelKey": "action.thermometer.screen.label",
           "estimateKey": "action.thermometer.screen.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "stat",
@@ -1068,6 +1099,7 @@
           "id": "treat",
           "labelKey": "action.medication_pods.treat.label",
           "estimateKey": "action.medication_pods.treat.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "crew",
@@ -1105,6 +1137,7 @@
           "id": "scan",
           "labelKey": "action.scanner.scan.label",
           "estimateKey": "action.scanner.scan.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "resource",
@@ -1134,6 +1167,7 @@
           "id": "breathe",
           "labelKey": "action.oxygen_mask.breathe.label",
           "estimateKey": "action.oxygen_mask.breathe.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "crew",
@@ -1170,6 +1204,7 @@
           "id": "shower",
           "labelKey": "action.hygiene_station.shower.label",
           "estimateKey": "action.hygiene_station.shower.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -1211,6 +1246,7 @@
           "id": "review",
           "labelKey": "action.medical_log.review.label",
           "estimateKey": "action.medical_log.review.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "resource",
@@ -1244,6 +1280,7 @@
           "id": "transmit",
           "labelKey": "action.comms_console.transmit.label",
           "estimateKey": "action.comms_console.transmit.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -1268,6 +1305,7 @@
           "id": "listen",
           "labelKey": "action.comms_console.listen.label",
           "estimateKey": "action.comms_console.listen.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "resource",
@@ -1298,6 +1336,7 @@
           "id": "review",
           "labelKey": "action.telemetry.review.label",
           "estimateKey": "action.telemetry.review.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "resource",
@@ -1333,6 +1372,7 @@
           "id": "adjust",
           "labelKey": "action.orbit_control.adjust.label",
           "estimateKey": "action.orbit_control.adjust.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -1369,6 +1409,7 @@
           "id": "write",
           "labelKey": "action.logbook.write.label",
           "estimateKey": "action.logbook.write.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "flag",
@@ -1403,6 +1444,7 @@
           "id": "study",
           "labelKey": "action.star_chart.study.label",
           "estimateKey": "action.star_chart.study.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "crew",
@@ -1438,6 +1480,7 @@
           "id": "plot",
           "labelKey": "action.nav_table.plot.label",
           "estimateKey": "action.nav_table.plot.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -1473,6 +1516,7 @@
           "id": "announce",
           "labelKey": "action.broadcast_mic.announce.label",
           "estimateKey": "action.broadcast_mic.announce.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "crew",
@@ -1502,6 +1546,7 @@
           "id": "check",
           "labelKey": "action.crew_terminal.check.label",
           "estimateKey": "action.crew_terminal.check.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "resource",
@@ -1541,6 +1586,7 @@
           "id": "dim",
           "labelKey": "action.light_panel.dim.label",
           "estimateKey": "action.light_panel.dim.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "system",
@@ -1575,6 +1621,7 @@
           "id": "seal",
           "labelKey": "action.hatch.seal.label",
           "estimateKey": "action.hatch.seal.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -1609,6 +1656,7 @@
           "id": "inspect",
           "labelKey": "action.floor_plates.inspect.label",
           "estimateKey": "action.floor_plates.inspect.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "system",
@@ -1649,6 +1697,7 @@
           "id": "discharge",
           "labelKey": "action.fire_extinguisher.discharge.label",
           "estimateKey": "action.fire_extinguisher.discharge.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "system",
@@ -1685,6 +1734,7 @@
           "id": "read",
           "labelKey": "action.pressure_gauge.read.label",
           "estimateKey": "action.pressure_gauge.read.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "resource",
@@ -1719,6 +1769,7 @@
           "id": "open",
           "labelKey": "action.storage_locker.open.label",
           "estimateKey": "action.storage_locker.open.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "resource",
@@ -1752,6 +1803,7 @@
           "id": "sleep",
           "labelKey": "action.bunk_beds.sleep.label",
           "estimateKey": "action.bunk_beds.sleep.estimate",
+          "hours": 8,
           "effects": [
             {
               "type": "crew",
@@ -1786,6 +1838,7 @@
           "id": "rest",
           "labelKey": "action.sleep_pods.rest.label",
           "estimateKey": "action.sleep_pods.rest.estimate",
+          "hours": 8,
           "effects": [
             {
               "type": "crew",
@@ -1823,6 +1876,7 @@
           "id": "sort",
           "labelKey": "action.personal_lockers.sort.label",
           "estimateKey": "action.personal_lockers.sort.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "crew",
@@ -1856,6 +1910,7 @@
           "id": "repair",
           "labelKey": "action.reading_lamp.repair.label",
           "estimateKey": "action.reading_lamp.repair.estimate",
+          "hours": 4,
           "effects": [
             {
               "type": "system",
@@ -1891,6 +1946,7 @@
           "id": "use",
           "labelKey": "action.hygiene_kit.use.label",
           "estimateKey": "action.hygiene_kit.use.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -1921,6 +1977,7 @@
           "id": "play",
           "labelKey": "action.music_speaker.play.label",
           "estimateKey": "action.music_speaker.play.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "crew",
@@ -1961,6 +2018,7 @@
           "id": "observe",
           "labelKey": "action.window_port.observe.label",
           "estimateKey": "action.window_port.observe.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "crew",
@@ -1994,6 +2052,7 @@
           "id": "cycle",
           "labelKey": "action.outer_hatch.cycle.label",
           "estimateKey": "action.outer_hatch.cycle.estimate",
+          "hours": 0.5,
           "effects": [
             {
               "type": "system",
@@ -2034,6 +2093,7 @@
           "id": "check_suits",
           "labelKey": "action.suit_locker.check_suits.label",
           "estimateKey": "action.suit_locker.check_suits.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",
@@ -2068,6 +2128,7 @@
           "id": "run",
           "labelKey": "action.decontamination.run.label",
           "estimateKey": "action.decontamination.run.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "crew",
@@ -2104,6 +2165,7 @@
           "id": "inspect",
           "labelKey": "action.tether_reel.inspect.label",
           "estimateKey": "action.tether_reel.inspect.estimate",
+          "hours": 0.25,
           "effects": [
             {
               "type": "system",
@@ -2146,6 +2208,7 @@
           "id": "replace",
           "labelKey": "action.pressure_seal.replace.label",
           "estimateKey": "action.pressure_seal.replace.estimate",
+          "hours": 2,
           "effects": [
             {
               "type": "system",
@@ -2192,6 +2255,7 @@
           "id": "prepare",
           "labelKey": "action.eva_toolkit.prepare.label",
           "estimateKey": "action.eva_toolkit.prepare.estimate",
+          "hours": 1,
           "effects": [
             {
               "type": "system",

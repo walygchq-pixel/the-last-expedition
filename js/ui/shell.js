@@ -305,6 +305,16 @@
       );
     }
 
+    /**
+     * Reading layers open (S87): a dialog or a tutorial callout is prose to read, and
+     * reading must never cost mission days. The travel screen freezes the clock while
+     * this is above zero.
+     */
+    function setReading(delta) {
+      state.readingDepth = Math.max(0, (state.readingDepth || 0) + delta);
+      return state.readingDepth;
+    }
+
     function closeOverlay() {
       if (overlayKeyHandler && doc && typeof doc.removeEventListener === 'function') {
         doc.removeEventListener('keydown', overlayKeyHandler, true);
@@ -316,6 +326,7 @@
           if (child.getAttribute('data-keep') !== 'tutorial') host.removeChild(child);
         });
       }
+      if (overlayNode) setReading(-1);
       overlayNode = null;
       var back = state.overlayReturnFocus;
       state.overlayReturnFocus = null;
@@ -341,6 +352,7 @@
       });
       host.appendChild(overlay);
       overlayNode = overlay;
+      setReading(1);
       overlayKeyHandler = function (event) {
         if (!overlayNode) return;
         if (event.key === 'Escape') {
@@ -448,6 +460,7 @@
     function renderTutorial() {
       if (!doc) return;
       tutorial.clearHighlight(shell);
+      state.tutorialReading = false;
       var host = doc.getElementById('tutorial-host');
       if (!host) {
         host = el('div', { id: 'tutorial-host', 'data-keep': 'tutorial' });
@@ -460,6 +473,8 @@
       if (!visible || !tutorial.isActive(currentPrefs, state.difficultyId, state)) return;
       var info = tutorial.currentStep(shell);
       host.appendChild(tutorial.create(shell));
+      // A callout on screen is a reading layer (S87): showing the hint freezes the clock.
+      state.tutorialReading = true;
       if (info.step && info.step.target) tutorial.highlight(shell, info.step.target);
     }
 
